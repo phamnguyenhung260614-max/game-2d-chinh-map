@@ -175,6 +175,16 @@
       .edu .edu-title { text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--ink); margin: 0; }
       .score-chips { display: flex; flex-wrap: wrap; gap: 6px; }
       .edu-goal { margin: 10px 0 0; font-size: .93rem; }
+      .grade-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+      .grade-pick .grade-label { font-weight: 700; font-size: .95rem; }
+      .grade-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+      .grade-btns button {
+        border: 1.5px solid var(--panel-edge); background: var(--chip); color: var(--ink);
+        border-radius: 999px; padding: 5px 16px; font-size: .95rem; font-weight: 700; cursor: pointer; min-height: 2.5rem;
+      }
+      .grade-btns button:hover { border-color: var(--accent); }
+      .grade-btns button.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .grade-pick .hint { margin: 0; flex: 1 1 240px; }
       .edu-h3 { font-size: .95rem; margin: 14px 0 8px; }
       .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 5px; margin-top: 10px; }
       .chain-node {
@@ -258,7 +268,7 @@
   <body>
     <div class="wrap">
       <h1>🌿 Vườn Sinh Học 2D</h1>
-      <p class="sub">Game học Sinh học: tự tay dựng một <b>hệ sinh thái</b> — chỉnh kích thước map, vẽ hồ nước, bụi cây, cây, đá, hoa — rồi nuôi đàn thỏ sống theo <b>chuỗi thức ăn</b> và <b>di truyền</b> tầm nhìn, tốc độ và màu ADN qua các thế hệ. Hoàn thành 9 nhiệm vụ, trả lời các câu hỏi bật lên khi thỏ ăn · uống · sinh con để ghi điểm, nhận sao và mở thẻ kiến thức trong Sổ tay Sinh học.</p>
+      <p class="sub">Game học Sinh học dành cho <b>học sinh THCS khối 6–9</b> (môn Khoa học tự nhiên): tự tay dựng một <b>hệ sinh thái</b> — chỉnh kích thước map, vẽ hồ nước, bụi cây, cây, đá, hoa — rồi nuôi đàn thỏ sống theo <b>chuỗi thức ăn</b> và <b>di truyền</b> tầm nhìn, tốc độ và màu ADN qua các thế hệ. <b>Chọn khối lớp 6, 7, 8 hoặc 9 trước khi chơi</b>: nhiệm vụ, câu hỏi trắc nghiệm và thẻ kiến thức sẽ hiện đúng chương trình của khối đó, độ khó tăng dần theo khối. Hoàn thành 9 nhiệm vụ của khối, trả lời các câu hỏi bật lên khi thỏ ăn · uống · sinh con để ghi điểm, nhận sao và mở thẻ kiến thức trong Sổ tay Sinh học.</p>
 
       <section class="panel edu" aria-label="Góc học Sinh học">
         <div class="edu-head">
@@ -269,7 +279,17 @@
             <span class="stat">📚 Kiến thức <b id="eduFacts">0/12</b></span>
           </div>
         </div>
-        <p class="edu-goal">🎯 <b>Mục tiêu học tập:</b> hoàn thành cả <b>9 nhiệm vụ</b> ở 3 chủ đề và mở hết <b>12 thẻ kiến thức</b> để nhận danh hiệu <b>🏆 Nhà Sinh học nhí</b>. Cách chơi vẫn như cũ: dựng map đủ thức ăn + nước, giữ đàn thỏ sống và sinh sản — game sẽ tự dạy cậu vì sao mọi chuyện xảy ra.</p>
+        <div class="grade-pick">
+          <span class="grade-label">🎒 Chọn khối lớp của cậu:</span>
+          <div class="grade-btns" id="gradeBtns" role="group" aria-label="Chọn khối lớp 6, 7, 8 hoặc 9">
+            <button type="button" data-grade="6">Lớp 6</button>
+            <button type="button" data-grade="7">Lớp 7</button>
+            <button type="button" data-grade="8">Lớp 8</button>
+            <button type="button" data-grade="9">Lớp 9</button>
+          </div>
+          <span class="hint" id="gradeDesc"></span>
+        </div>
+        <p class="edu-goal">🎯 <b>Mục tiêu học tập:</b> chọn đúng khối lớp của mình, hoàn thành cả <b>9 nhiệm vụ</b> của khối đó và mở hết <b>thẻ kiến thức</b> để nhận danh hiệu <b>🏆 Nhà Sinh học nhí</b>. Nội dung bám chương trình Khoa học tự nhiên THCS Việt Nam, độ khó tăng dần theo khối — xong khối này, thử thách tiếp khối cao hơn nhé! Cách chơi vẫn như cũ: dựng map đủ thức ăn + nước, giữ đàn thỏ sống và sinh sản — game sẽ tự dạy cậu vì sao mọi chuyện xảy ra. Đối tượng: học sinh THCS khối 6–9.</p>
         <div class="chain" aria-label="Chuỗi thức ăn trong game">
           <span class="chain-node"><b>☀️ Mặt trời</b>Nguồn năng lượng</span>
           <span class="chain-arrow">➜</span>
@@ -287,11 +307,11 @@
           <button class="btn primary" id="btnQuizNow" type="button">❓ Trả lời câu hỏi ngay</button>
           <span class="hint">Câu hỏi cũng tự bật lên (và tạm dừng game) mỗi khi thỏ ăn, uống nước, sinh con hay chết — trả lời đúng được <b>+20 điểm</b> và mở 1 thẻ kiến thức.</span>
         </div>
-        <h3 class="edu-h3">🎯 Nhiệm vụ Sinh học</h3>
+        <h3 class="edu-h3">🎯 Nhiệm vụ Sinh học — <span id="gradeMissionLabel">Lớp 7</span></h3>
         <div class="missions" id="missionGrid"></div>
-        <h3 class="edu-h3">📚 Sổ tay kiến thức — những gì cậu đã học</h3>
+        <h3 class="edu-h3">📚 Sổ tay kiến thức — <span id="gradeFactLabel">Lớp 7</span> · thư viện tra cứu theo khối</h3>
         <div class="facts" id="factGrid"></div>
-        <p class="edu-summary" id="eduSummary" hidden>🏆 <b>Hoàn thành cả 3 chủ đề!</b> Nhìn lại những gì cậu đã học: một <b>hệ sinh thái</b> gồm sinh vật và môi trường sống gắn bó với nhau; <b>chuỗi thức ăn</b> bắt đầu từ sinh vật sản xuất (cây xanh) và năng lượng truyền từ Mặt Trời qua từng bậc; các đặc điểm được <b>di truyền</b> qua ADN từ bố mẹ sang con, còn <b>đột biến</b> tạo ra khác biệt giúp sinh vật thích nghi. Cứ chơi tiếp để lai ra những thế hệ thỏ mới nhé!</p>
+        <p class="edu-summary" id="eduSummary" hidden>🏆 <b>Hoàn thành cả 9 nhiệm vụ của khối này!</b> Nhìn lại những gì cậu đã học: một <b>hệ sinh thái</b> gồm sinh vật và môi trường sống gắn bó với nhau; <b>chuỗi thức ăn</b> bắt đầu từ sinh vật sản xuất (cây xanh) và năng lượng truyền từ Mặt Trời qua từng bậc; các đặc điểm được <b>di truyền</b> qua ADN từ bố mẹ sang con, còn <b>đột biến</b> tạo ra khác biệt giúp sinh vật thích nghi. Hãy bấm chọn khối lớp khác ở trên để thử thách với chương trình của khối đó — đủ cả 4 khối 6, 7, 8, 9 là sẵn sàng đi thi rồi!</p>
       </section>
 
       <div class="layout">
@@ -1668,7 +1688,7 @@
           solved: {}, factsOpen: {},
           seenWeather: { sun: true },
           counters: { eats: 0, drinks: 0, births: 0, starveDeaths: 0, thirstDeaths: 0,
-                      maxPop: 0, bestBabyVision: 0, bestBabySpeed: 0, bestDnaDist: -1 },
+                      maxPop: 0, maxGen: 1, bestBabyVision: 0, bestBabySpeed: 0, bestDnaDist: -1 },
           missionsDone: {}
         };
         function countTiles(code) {
@@ -1740,6 +1760,374 @@
             } }
         ];
 
+        /* ---------------- grade 6–9 curriculum database ----------------
+           Content follows the Vietnamese KHTN (Biology) programme for
+           lower-secondary grades 6–9. The FACTS / QUIZZES / MISSIONS above
+           are the grade 7 set; grades 6, 8 and 9 have their own sets below,
+           with difficulty rising by grade. The player picks a grade first;
+           missions, quiz questions and the knowledge library all follow
+           the chosen grade, and progress is kept separately per grade. */
+        var GRADE_META = {
+          6: { topics: "Tế bào · Cơ thể sống · Đa dạng sinh học · Hệ sinh thái cơ bản",
+               desc: "Lớp 6 — Tế bào, cơ thể sống, đa dạng sinh học và hệ sinh thái cơ bản: làm quen với sự sống quanh mình." },
+          7: { topics: "Trao đổi chất · Sinh trưởng & sinh sản · Chuỗi thức ăn · Di truyền cơ bản",
+               desc: "Lớp 7 — Trao đổi chất và năng lượng, sinh trưởng, sinh sản, hệ sinh thái, chuỗi thức ăn và di truyền cơ bản." },
+          8: { topics: "Cơ thể người · Dinh dưỡng · Hô hấp · Tuần hoàn · Bài tiết · Sinh sản",
+               desc: "Lớp 8 — Cơ thể người: dinh dưỡng và tiêu hóa, hô hấp, tuần hoàn, bài tiết, thần kinh, nội tiết và sinh sản." },
+          9: { topics: "Di truyền & biến dị · ADN · NST · Chọn giống · Sinh thái & bảo vệ môi trường",
+               desc: "Lớp 9 — Di truyền và biến dị, ADN, nhiễm sắc thể, chọn giống, sinh thái và bảo vệ môi trường." }
+        };
+
+        /* ----- Lớp 6: tế bào, cơ thể sống, đa dạng sinh học, hệ sinh thái cơ bản ----- */
+        var FACTS6 = [
+          { id: "cell", icon: "🔬", title: "Tế bào — đơn vị của sự sống", text: "Mọi cơ thể sống đều cấu tạo từ tế bào. Tế bào là đơn vị cấu tạo và chức năng cơ bản nhất của sự sống: cây, thỏ và cả cơ thể người đều được tạo nên từ rất nhiều tế bào." },
+          { id: "organism", icon: "🐾", title: "Dấu hiệu của cơ thể sống", text: "Sinh vật có các dấu hiệu sống: trao đổi chất với môi trường, lớn lên (sinh trưởng), sinh sản, vận động và cảm ứng với kích thích. Con thỏ trong game ăn, uống, lớn lên và sinh con — đúng các dấu hiệu đó." },
+          { id: "producer", icon: "🌿", title: "Sinh vật sản xuất", text: "Cây xanh tự quang hợp để tạo chất hữu cơ từ ánh sáng, nước và khí CO₂ — chúng là mắt xích đầu tiên của hầu hết các chuỗi thức ăn trên cạn." },
+          { id: "consumer", icon: "🐰", title: "Sinh vật tiêu thụ", text: "Động vật không tự làm ra thức ăn được, chúng phải ăn sinh vật khác. Thỏ ăn cây nên là sinh vật tiêu thụ bậc 1; cáo ăn thỏ sẽ là bậc 2." },
+          { id: "sun", icon: "☀️", title: "Năng lượng từ Mặt Trời", text: "Hầu hết năng lượng trong hệ sinh thái bắt đầu từ ánh sáng Mặt Trời, được cây xanh “bắt” lại qua quang hợp rồi truyền dọc chuỗi thức ăn." },
+          { id: "water", icon: "💧", title: "Nước là sự sống", text: "Nước chiếm phần lớn cơ thể sinh vật và tham gia vào mọi hoạt động sống. Thiếu nước, cơ thể không hoạt động bình thường được và sinh vật sẽ chết." },
+          { id: "abiotic", icon: "🏞️", title: "Thành phần vô sinh", text: "Hồ nước, đất, ánh sáng, nhiệt độ là phần vô sinh của hệ sinh thái. Sinh vật và phần vô sinh luôn tác động qua lại lẫn nhau." },
+          { id: "biodiv", icon: "🌳", title: "Đa dạng sinh học", text: "Đa dạng sinh học là sự phong phú về số loài sinh vật và môi trường sống trên Trái Đất. Càng nhiều loài, hệ sinh thái càng cân bằng, bền vững — và càng có ích cho con người." },
+          { id: "decomp", icon: "🦠", title: "Sinh vật phân hủy", text: "Khi sinh vật chết, vi khuẩn và nấm phân hủy xác thành chất vô cơ trả lại cho đất, cây lại hút lên để lớn — vòng tuần hoàn vật chất khép kín." }
+        ];
+        var QUIZZES6 = [
+          { id: "g6_eat1", type: "eat", topic: "Hệ sinh thái cơ bản", fact: "producer",
+            q: "Thỏ vừa ăn một bụi cây. Trong chuỗi thức ăn, bụi cây đóng vai trò gì?",
+            opts: ["Sinh vật sản xuất", "Sinh vật tiêu thụ", "Sinh vật phân hủy"], ans: 0,
+            why: "Đúng rồi! Cây xanh quang hợp tự tạo chất hữu cơ nên là sinh vật sản xuất — mắt xích đầu tiên của chuỗi thức ăn." },
+          { id: "g6_eat2", type: "eat", topic: "Hệ sinh thái cơ bản", fact: "consumer",
+            q: "Thỏ không tự quang hợp được mà phải ăn cây cỏ. Vậy thỏ là…",
+            opts: ["Sinh vật sản xuất", "Sinh vật tiêu thụ bậc 1", "Sinh vật phân hủy"], ans: 1,
+            why: "Chính xác! Sinh vật ăn sinh vật sản xuất (cây cỏ) được gọi là sinh vật tiêu thụ bậc 1." },
+          { id: "g6_eat3", type: "eat", topic: "Hệ sinh thái cơ bản", fact: "sun",
+            q: "Năng lượng trong chuỗi thức ăn Cây → Thỏ bắt đầu từ đâu?",
+            opts: ["Từ đất", "Từ nước hồ", "Từ ánh sáng Mặt Trời"], ans: 2,
+            why: "Đúng! Cây dùng ánh sáng Mặt Trời để quang hợp tạo thức ăn, và năng lượng ấy truyền sang thỏ khi thỏ ăn cây." },
+          { id: "g6_drink1", type: "drink", topic: "Cơ thể sống", fact: "water",
+            q: "Vì sao thỏ (và mọi sinh vật) phải uống nước thường xuyên?",
+            opts: ["Để lông mọc nhanh hơn", "Vì nước cần cho mọi hoạt động sống của cơ thể", "Để bơi qua hồ"], ans: 1,
+            why: "Đúng rồi! Nước chiếm phần lớn cơ thể và tham gia vào mọi hoạt động sống — thiếu nước thỏ sẽ yếu dần rồi chết khát." },
+          { id: "g6_drink2", type: "drink", topic: "Hệ sinh thái cơ bản", fact: "abiotic",
+            q: "Hồ nước, đất và ánh sáng trong hệ sinh thái thuộc phần nào?",
+            opts: ["Phần vô sinh (môi trường sống)", "Sinh vật sản xuất", "Sinh vật tiêu thụ"], ans: 0,
+            why: "Chính xác! Đó là thành phần vô sinh của hệ sinh thái — nơi ở và điều kiện sống cho mọi sinh vật." },
+          { id: "g6_breed1", type: "breed", topic: "Cơ thể sống", fact: "organism",
+            q: "Thỏ trưởng thành sinh ra thỏ con. Sinh sản có ý nghĩa gì với loài thỏ?",
+            opts: ["Giúp loài duy trì nòi giống qua các thế hệ", "Giúp thỏ ăn được nhiều hơn", "Giúp thỏ chạy nhanh hơn"], ans: 0,
+            why: "Đúng rồi! Sinh sản là một dấu hiệu của sự sống — nhờ sinh sản, loài sinh vật mới tồn tại lâu dài được." },
+          { id: "g6_breed2", type: "breed", topic: "Tế bào", fact: "cell",
+            q: "Thỏ con bé xíu lớn dần thành thỏ trưởng thành là nhờ đâu?",
+            opts: ["Nhờ lông mọc dài ra", "Nhờ tế bào phân chia, cơ thể có thêm nhiều tế bào mới", "Nhờ uống nhiều nước hồ"], ans: 1,
+            why: "Chính xác! Cơ thể lớn lên (sinh trưởng) nhờ các tế bào phân chia và tăng số lượng — tế bào là đơn vị cấu tạo của mọi cơ thể sống." },
+          { id: "g6_death1", type: "death", topic: "Hệ sinh thái cơ bản", fact: "decomp",
+            q: "Một con thỏ vừa chết. Trong tự nhiên, xác của nó sẽ ra sao?",
+            opts: ["Biến mất hoàn toàn, không để lại gì", "Bị vi sinh vật phân hủy thành chất vô cơ trả lại cho đất", "Hóa thành đá"], ans: 1,
+            why: "Đúng rồi! Vi khuẩn và nấm là sinh vật phân hủy — chúng biến xác sinh vật thành chất vô cơ cho đất, để cây hút lên lớn tiếp." },
+          { id: "g6_death2", type: "death", topic: "Cơ thể sống", fact: "organism",
+            q: "Sinh vật ngừng trao đổi chất với môi trường trong thời gian dài sẽ…",
+            opts: ["Ngủ mãi không dậy", "Chết, vì không còn năng lượng cho hoạt động sống", "Lớn nhanh hơn"], ans: 1,
+            why: "Đúng rồi! Trao đổi chất là dấu hiệu sống quan trọng nhất: lấy thức ăn, nước, khí vào và thải chất ra. Ngừng trao đổi chất là cơ thể không sống được nữa." },
+          { id: "g6_wx1", type: "weather", topic: "Hệ sinh thái cơ bản", fact: "water",
+            q: "Sau cơn mưa, cỏ cây mọc nhanh và xanh tốt hơn. Vì sao?",
+            opts: ["Mưa làm đất cứng lại", "Cây có đủ nước để sống và sinh trưởng", "Mưa làm thỏ ăn ít đi"], ans: 1,
+            why: "Đúng rồi! Nước là nguyên liệu không thể thiếu của cây. Đủ nước, cây sinh trưởng nhanh — chuỗi thức ăn cũng dồi dào hơn." }
+        ];
+        var MISSIONS6 = [
+          { id: "g6m1", topic: "Môi trường sống", icon: "🏠", title: "Môi trường sống đầu tiên", reward: 50,
+            desc: "Trên map có cùng lúc ít nhất 10 bụi cây và 6 ô hồ nước.",
+            lesson: "Bài học: mọi sinh vật đều cần môi trường sống có đủ thức ăn và nước.",
+            prog: function () {
+              var b = countTiles(T.BUSH), w = countTiles(T.WATER);
+              return { done: b >= 10 && w >= 6, text: "Bụi cây " + Math.min(b, 10) + "/10 · Hồ nước " + Math.min(w, 6) + "/6" };
+            } },
+          { id: "g6m2", topic: "Cơ thể sống", icon: "🐰", title: "Đàn thỏ đầu tiên", reward: 60,
+            desc: "Đàn thỏ đạt 6 con sống cùng lúc trên map.",
+            lesson: "Bài học: nhiều cá thể cùng loài sống chung một nơi tạo thành một quần thể.",
+            prog: function () { return { done: edu.counters.maxPop >= 6, text: "Đàn đông nhất: " + edu.counters.maxPop + "/6 con" }; } },
+          { id: "g6m3", topic: "Hệ sinh thái cơ bản", icon: "🌦️", title: "Quan sát thời tiết", reward: 50,
+            desc: "Trải qua đủ 3 loại thời tiết: Nắng, Nhiều mây và Mưa.",
+            lesson: "Bài học: thời tiết thuộc thành phần vô sinh nhưng ảnh hưởng trực tiếp đến sinh vật.",
+            prog: function () {
+              var n = (edu.seenWeather.sun ? 1 : 0) + (edu.seenWeather.cloud ? 1 : 0) + (edu.seenWeather.rain ? 1 : 0);
+              return { done: n >= 3, text: "Đã gặp " + n + "/3 loại thời tiết" };
+            } },
+          { id: "g6m4", topic: "Hệ sinh thái cơ bản", icon: "🌿", title: "Bữa ăn của thỏ", reward: 50,
+            desc: "Quan sát thỏ ăn tổng cộng 5 bữa bụi cây hoặc hoa.",
+            lesson: "Bài học: thỏ là sinh vật tiêu thụ bậc 1, nhận năng lượng từ sinh vật sản xuất là cây cỏ.",
+            prog: function () { return { done: edu.counters.eats >= 5, text: "Đã ăn " + Math.min(edu.counters.eats, 5) + "/5 bữa" }; } },
+          { id: "g6m5", topic: "Môi trường sống", icon: "💧", title: "Tìm nguồn nước", reward: 50,
+            desc: "Quan sát thỏ ra bờ hồ uống nước tổng cộng 8 lần.",
+            lesson: "Bài học: nước là nhu cầu sống cơ bản — không có nguồn nước, sinh vật không tồn tại được.",
+            prog: function () { return { done: edu.counters.drinks >= 8, text: "Đã uống " + Math.min(edu.counters.drinks, 8) + "/8 lần" }; } },
+          { id: "g6m6", topic: "Cơ thể sống", icon: "🐣", title: "Duy trì nòi giống", reward: 60,
+            desc: "Cho thỏ no đủ để sinh được 2 thỏ con (cả Đói & Khát từ 75% trở lên, trên đầu hiện 💕).",
+            lesson: "Bài học: sinh sản giúp loài sinh vật duy trì nòi giống qua nhiều thế hệ.",
+            prog: function () { return { done: edu.counters.births >= 2, text: "Đã sinh " + Math.min(edu.counters.births, 2) + "/2 thỏ con" }; } },
+          { id: "g6m7", topic: "Hệ sinh thái cơ bản", icon: "🔗", title: "Chuỗi thức ăn vận hành", reward: 80,
+            desc: "Đàn thỏ ăn tổng cộng 20 bữa — trồng thêm bụi cây và hoa cho kịp mọc lại nhé.",
+            lesson: "Bài học: năng lượng truyền dọc chuỗi thức ăn từ cây sang thỏ; cây bị ăn hết thì cả chuỗi bị đứt.",
+            prog: function () { return { done: edu.counters.eats >= 20, text: "Đã ăn " + Math.min(edu.counters.eats, 20) + "/20 bữa" }; } },
+          { id: "g6m8", topic: "Môi trường sống", icon: "🌳", title: "Vườn nhiều loài cây", reward: 70,
+            desc: "Trên map có ít nhất 6 cây to và 8 khóm hoa cùng lúc.",
+            lesson: "Bài học: càng đa dạng loài thực vật, môi trường sống càng phong phú và bền vững.",
+            prog: function () {
+              var tr = countTiles(T.TREE), fl = countTiles(T.FLOWER);
+              return { done: tr >= 6 && fl >= 8, text: "Cây to " + Math.min(tr, 6) + "/6 · Hoa " + Math.min(fl, 8) + "/8" };
+            } },
+          { id: "g6m9", topic: "Cơ thể sống", icon: "👨‍👩‍👧‍👦", title: "Quần thể lớn lên", reward: 90,
+            desc: "Sinh được tổng cộng 5 thỏ con qua các thế hệ.",
+            lesson: "Bài học: quần thể lớn lên nhờ sinh sản — mỗi thế hệ mới đều mang dấu ấn của thế hệ trước.",
+            prog: function () { return { done: edu.counters.births >= 5, text: "Đã sinh " + Math.min(edu.counters.births, 5) + "/5 thỏ con" }; } }
+        ];
+
+        /* ----- Lớp 8: cơ thể người — dinh dưỡng, hô hấp, tuần hoàn, bài tiết, sinh sản ----- */
+        var FACTS8 = [
+          { id: "nutri", icon: "🍽️", title: "Các chất dinh dưỡng", text: "Thức ăn chứa các chất dinh dưỡng: chất đạm (protein) để xây dựng cơ thể, chất bột đường (gluxit) và chất béo (lipit) cung cấp năng lượng, cùng vitamin và chất khoáng." },
+          { id: "digest", icon: "🫃", title: "Tiêu hóa thức ăn", text: "Hệ tiêu hóa biến thức ăn thành các chất đơn giản để cơ thể hấp thụ qua thành ruột non vào máu. Ăn chậm, nhai kĩ giúp tiêu hóa và hấp thụ tốt hơn." },
+          { id: "water8", icon: "💧", title: "Nước trong cơ thể người", text: "Nước chiếm khoảng 70% khối lượng cơ thể người, tham gia vận chuyển chất và điều hòa thân nhiệt. Mỗi ngày cơ thể cần khoảng 1,5–2 lít nước." },
+          { id: "breath", icon: "🫁", title: "Hô hấp", text: "Hệ hô hấp lấy khí O₂ vào và thải khí CO₂ ra. Phổi là cơ quan chính, nơi diễn ra trao đổi khí giữa các phế nang và mao mạch máu." },
+          { id: "heart", icon: "❤️", title: "Tim và hệ tuần hoàn", text: "Tim co bóp đẩy máu đi khắp cơ thể qua hệ mạch, mang O₂ và chất dinh dưỡng đến từng tế bào, đồng thời mang chất thải và CO₂ đi." },
+          { id: "kidney", icon: "🫘", title: "Bài tiết và thận", text: "Thận lọc máu, tạo nước tiểu để thải các chất cặn bã ra ngoài — giúp cơ thể giữ cân bằng nước và muối khoáng." },
+          { id: "nerve", icon: "🧠", title: "Hệ thần kinh", text: "Hệ thần kinh (não, tủy sống, dây thần kinh) điều khiển và phối hợp mọi hoạt động của cơ thể, giúp cơ thể phản ứng nhanh với môi trường — như thỏ dùng mắt và não để tìm thức ăn từ xa." },
+          { id: "hormone", icon: "🧪", title: "Hệ nội tiết & hormone", text: "Các tuyến nội tiết tiết hormone vào máu để điều hòa sinh trưởng, trao đổi chất và sinh sản. Tuyến yên, tuyến giáp, tuyến tụy là những tuyến nội tiết quan trọng." },
+          { id: "repro8", icon: "🌱", title: "Sinh sản ở người", text: "Sinh sản hữu tính cần tế bào sinh dục đực (tinh trùng) và tế bào sinh dục cái (trứng) kết hợp thành hợp tử. Hợp tử phát triển thành cơ thể mới mang đặc điểm của cả bố và mẹ." }
+        ];
+        var QUIZZES8 = [
+          { id: "g8_eat1", type: "eat", topic: "Dinh dưỡng & tiêu hóa", fact: "nutri",
+            q: "Thỏ đang ăn để lấy năng lượng. Ở người, nhóm chất nào cung cấp năng lượng chủ yếu cho cơ thể?",
+            opts: ["Chất bột đường (gluxit) và chất béo (lipit)", "Chỉ có vitamin", "Chỉ có nước"], ans: 0,
+            why: "Đúng rồi! Gluxit là nguồn năng lượng chính hằng ngày, lipit dự trữ năng lượng; còn chất đạm chủ yếu để xây dựng cơ thể." },
+          { id: "g8_eat2", type: "eat", topic: "Dinh dưỡng & tiêu hóa", fact: "digest",
+            q: "Thức ăn sau khi được tiêu hóa sẽ được hấp thụ vào máu chủ yếu ở đâu?",
+            opts: ["Dạ dày", "Ruột non", "Ruột già"], ans: 1,
+            why: "Chính xác! Ruột non có nhiều lông ruột nên diện tích hấp thụ rất lớn — hầu hết chất dinh dưỡng được hấp thụ ở đây." },
+          { id: "g8_drink1", type: "drink", topic: "Hô hấp · Tuần hoàn · Bài tiết", fact: "water8",
+            q: "Thỏ vừa uống nước. Ở người, nước chiếm khoảng bao nhiêu phần trăm khối lượng cơ thể?",
+            opts: ["Khoảng 20%", "Khoảng 50%", "Khoảng 70%"], ans: 2,
+            why: "Đúng rồi! Khoảng 70% cơ thể người là nước — vì thế mất nước nhiều sẽ rất nguy hiểm." },
+          { id: "g8_drink2", type: "drink", topic: "Hô hấp · Tuần hoàn · Bài tiết", fact: "kidney",
+            q: "Cơ quan nào lọc máu và tạo nước tiểu để thải chất cặn bã ra khỏi cơ thể?",
+            opts: ["Gan", "Thận", "Phổi"], ans: 1,
+            why: "Chính xác! Hai quả thận lọc máu liên tục, tạo nước tiểu — đó là cơ quan chính của hệ bài tiết." },
+          { id: "g8_breed1", type: "breed", topic: "Thần kinh · Nội tiết · Sinh sản", fact: "repro8",
+            q: "Trong sinh sản hữu tính, hợp tử được tạo thành từ…",
+            opts: ["Một tế bào da phân chia", "Sự kết hợp của tinh trùng và trứng", "Một tế bào máu"], ans: 1,
+            why: "Đúng rồi! Tinh trùng (của bố) thụ tinh với trứng (của mẹ) tạo thành hợp tử — tế bào đầu tiên của cơ thể mới." },
+          { id: "g8_breed2", type: "breed", topic: "Thần kinh · Nội tiết · Sinh sản", fact: "repro8",
+            q: "Vì sao con sinh ra mang đặc điểm của cả bố và mẹ?",
+            opts: ["Vì con nhận vật chất di truyền từ cả bố và mẹ", "Vì con sống cùng môi trường với bố mẹ", "Vì con ăn cùng loại thức ăn"], ans: 0,
+            why: "Chính xác! Hợp tử mang một nửa vật chất di truyền của bố và một nửa của mẹ — như thỏ con pha trộn tầm nhìn, tốc độ và màu ADN của bố mẹ trong game." },
+          { id: "g8_death1", type: "death", topic: "Dinh dưỡng & tiêu hóa", fact: "nutri",
+            q: "Một con thỏ chết đói. Ở cơ thể người, thiếu thức ăn kéo dài nguy hiểm vì…",
+            opts: ["Cơ thể cạn năng lượng và chất xây dựng, các cơ quan suy yếu dần", "Tóc ngừng mọc", "Da đổi màu"], ans: 0,
+            why: "Đúng rồi! Thức ăn vừa cung cấp năng lượng vừa cung cấp chất để xây dựng, sửa chữa cơ thể — thiếu ăn kéo dài khiến cơ thể suy kiệt." },
+          { id: "g8_death2", type: "death", topic: "Hô hấp · Tuần hoàn · Bài tiết", fact: "heart",
+            q: "Nếu tim ngừng đập, điều gì xảy ra với các tế bào trong cơ thể?",
+            opts: ["Không sao, tế bào tự lấy được thức ăn", "Máu ngừng lưu thông, tế bào thiếu O₂ và chất dinh dưỡng rồi chết", "Tế bào ngủ đông"], ans: 1,
+            why: "Chính xác! Hệ tuần hoàn là “đường vận chuyển” của cơ thể — tim ngừng đập là mọi tế bào đều bị cắt nguồn sống." },
+          { id: "g8_wx1", type: "weather", topic: "Hô hấp · Tuần hoàn · Bài tiết", fact: "water8",
+            q: "Ngày nắng gắt, thỏ khát nhanh hơn. Ở người, cơ thể tỏa nhiệt ngày nắng chủ yếu bằng cách nào?",
+            opts: ["Đổ mồ hôi", "Nín thở", "Rụng tóc"], ans: 0,
+            why: "Đúng rồi! Mồ hôi bay hơi mang theo nhiệt giúp hạ thân nhiệt — nhưng đổ mồ hôi cũng làm cơ thể mất nước nên khát nhanh hơn." },
+          { id: "g8_wx2", type: "weather", topic: "Thần kinh · Nội tiết · Sinh sản", fact: "nerve",
+            q: "Khi trời lạnh, cơ thể người giữ nhiệt bằng phản ứng nào?",
+            opts: ["Mạch máu dưới da co lại, có thể run cơ", "Tim ngừng đập", "Phổi phình to"], ans: 0,
+            why: "Chính xác! Hệ thần kinh điều khiển mạch máu dưới da co lại để giảm mất nhiệt, và run cơ sinh thêm nhiệt — đó là điều hòa thân nhiệt." }
+        ];
+        var MISSIONS8 = [
+          { id: "g8m1", topic: "Dinh dưỡng & tiêu hóa", icon: "🍽️", title: "Bữa ăn đủ chất", reward: 50,
+            desc: "Quan sát thỏ ăn tổng cộng 8 bữa bụi cây hoặc hoa.",
+            lesson: "Bài học: ăn uống đủ chất là nền tảng của sức khỏe — cơ thể cần cả năng lượng lẫn chất xây dựng.",
+            prog: function () { return { done: edu.counters.eats >= 8, text: "Đã ăn " + Math.min(edu.counters.eats, 8) + "/8 bữa" }; } },
+          { id: "g8m2", topic: "Hô hấp · Tuần hoàn · Bài tiết", icon: "💧", title: "Uống đủ nước cho thận", reward: 60,
+            desc: "Quan sát thỏ uống nước tổng cộng 12 lần.",
+            lesson: "Bài học: uống đủ nước giúp thận lọc máu tốt và cơ thể giữ cân bằng nước.",
+            prog: function () { return { done: edu.counters.drinks >= 12, text: "Đã uống " + Math.min(edu.counters.drinks, 12) + "/12 lần" }; } },
+          { id: "g8m3", topic: "Dinh dưỡng & tiêu hóa", icon: "🫃", title: "Tiêu hóa đều đặn", reward: 90,
+            desc: "Đàn thỏ ăn tổng cộng 25 bữa — giữ nguồn thức ăn luôn dồi dào.",
+            lesson: "Bài học: hệ tiêu hóa làm việc đều đặn khi nguồn thức ăn ổn định; ăn thất thường làm cơ thể thiếu chất.",
+            prog: function () { return { done: edu.counters.eats >= 25, text: "Đã ăn " + Math.min(edu.counters.eats, 25) + "/25 bữa" }; } },
+          { id: "g8m4", topic: "Hô hấp · Tuần hoàn · Bài tiết", icon: "🏃", title: "Tim phổi khỏe, chạy nhanh", reward: 80,
+            desc: "Sinh một thỏ con có tốc độ từ 1.70 ô/giây trở lên.",
+            lesson: "Bài học: chạy nhanh đòi hỏi tim bơm máu mạnh và phổi lấy đủ O₂ — vận động rèn luyện cả hệ tuần hoàn và hô hấp.",
+            prog: function () { return { done: edu.counters.bestBabySpeed >= 1.7, text: "Thỏ con nhanh nhất: " + edu.counters.bestBabySpeed.toFixed(2) + " ô/giây (cần 1.70)" }; } },
+          { id: "g8m5", topic: "Thần kinh · Nội tiết · Sinh sản", icon: "👀", title: "Mắt tinh, phản ứng nhanh", reward: 80,
+            desc: "Sinh một thỏ con có tầm nhìn từ 5.5 ô trở lên.",
+            lesson: "Bài học: mắt (giác quan) thu nhận kích thích, hệ thần kinh xử lí và ra lệnh — tầm nhìn xa giúp sinh vật phản ứng sớm với môi trường.",
+            prog: function () { return { done: edu.counters.bestBabyVision >= 5.5, text: "Thỏ con nhìn xa nhất: " + edu.counters.bestBabyVision.toFixed(1) + " ô (cần 5.5)" }; } },
+          { id: "g8m6", topic: "Hô hấp · Tuần hoàn · Bài tiết", icon: "🌦️", title: "Thân nhiệt & thời tiết", reward: 60,
+            desc: "Trải qua đủ 3 loại thời tiết: Nắng, Nhiều mây và Mưa.",
+            lesson: "Bài học: cơ thể luôn điều hòa thân nhiệt quanh 37°C dù thời tiết thay đổi — đổ mồ hôi khi nóng, co mạch và run khi lạnh.",
+            prog: function () {
+              var n = (edu.seenWeather.sun ? 1 : 0) + (edu.seenWeather.cloud ? 1 : 0) + (edu.seenWeather.rain ? 1 : 0);
+              return { done: n >= 3, text: "Đã gặp " + n + "/3 loại thời tiết" };
+            } },
+          { id: "g8m7", topic: "Thần kinh · Nội tiết · Sinh sản", icon: "🐣", title: "Sinh sản khỏe mạnh", reward: 70,
+            desc: "Cho thỏ no đủ để sinh được 3 thỏ con.",
+            lesson: "Bài học: sinh sản chỉ diễn ra tốt khi cơ thể khỏe mạnh, đủ dinh dưỡng — hormone của hệ nội tiết điều hòa quá trình này.",
+            prog: function () { return { done: edu.counters.births >= 3, text: "Đã sinh " + Math.min(edu.counters.births, 3) + "/3 thỏ con" }; } },
+          { id: "g8m8", topic: "Hô hấp · Tuần hoàn · Bài tiết", icon: "🫘", title: "Bài tiết đều đặn", reward: 90,
+            desc: "Quan sát thỏ uống nước tổng cộng 25 lần.",
+            lesson: "Bài học: nước vào cơ thể càng đều, thận càng lọc máu ổn định — uống đủ nước mỗi ngày là bảo vệ hệ bài tiết.",
+            prog: function () { return { done: edu.counters.drinks >= 25, text: "Đã uống " + Math.min(edu.counters.drinks, 25) + "/25 lần" }; } },
+          { id: "g8m9", topic: "Thần kinh · Nội tiết · Sinh sản", icon: "👨‍👩‍👧‍👦", title: "Thế hệ sau khỏe mạnh", reward: 110,
+            desc: "Sinh được tổng cộng 6 thỏ con qua các thế hệ.",
+            lesson: "Bài học: mỗi thế hệ mới đều nhận một nửa vật chất di truyền từ bố và một nửa từ mẹ qua sinh sản hữu tính.",
+            prog: function () { return { done: edu.counters.births >= 6, text: "Đã sinh " + Math.min(edu.counters.births, 6) + "/6 thỏ con" }; } }
+        ];
+
+        /* ----- Lớp 9: di truyền & biến dị, ADN, NST, chọn giống, sinh thái & môi trường ----- */
+        var FACTS9 = [
+          { id: "dna9", icon: "🧬", title: "ADN — phân tử di truyền", text: "ADN có cấu trúc xoắn kép gồm hai mạch, mang thông tin di truyền dưới dạng trình tự các nuclêôtit (A, T, G, X). ADN nằm chủ yếu trong nhân tế bào." },
+          { id: "nst", icon: "🧵", title: "Nhiễm sắc thể", text: "Nhiễm sắc thể (NST) là cấu trúc mang gen trong nhân tế bào. Mỗi loài có bộ NST đặc trưng về số lượng: người có 46 NST (23 cặp), thỏ có 44 NST (22 cặp)." },
+          { id: "gene", icon: "🔖", title: "Gen là gì?", text: "Gen là một đoạn của phân tử ADN mang thông tin quy định một tính trạng của cơ thể. Mỗi gen nằm ở một vị trí xác định trên một NST." },
+          { id: "mendel", icon: "🌱", title: "Quy luật di truyền Menđen", text: "Menđen lai đậu Hà Lan và phát hiện các quy luật di truyền: tính trạng do nhân tố di truyền (gen) quy định, gồm gen trội và gen lặn; các gen phân li khi tạo giao tử." },
+          { id: "mutation", icon: "☢️", title: "Đột biến", text: "Đột biến là biến đổi trong vật chất di truyền (đột biến gen, đột biến NST) và di truyền được cho thế hệ sau. Đột biến thường có hại, nhưng đôi khi tạo đặc điểm mới có lợi — là nguồn nguyên liệu cho chọn lọc tự nhiên, tiến hóa và chọn giống." },
+          { id: "thuongbien", icon: "🌡️", title: "Thường biến", text: "Thường biến là biến đổi kiểu hình do tác động của môi trường, không làm thay đổi ADN nên không di truyền được. Cùng một giống cây, nơi đủ nước cây cao lớn hơn — đó là thường biến." },
+          { id: "breed9", icon: "🌾", title: "Chọn giống", text: "Con người chọn lọc những cá thể có đặc điểm mong muốn cho sinh sản qua nhiều thế hệ — đó là chọn lọc nhân tạo, tạo ra các giống vật nuôi, cây trồng có năng suất và chất lượng cao." },
+          { id: "quansinh", icon: "🌍", title: "Quần thể & quần xã", text: "Quần thể là tập hợp cá thể cùng loài sống trong một khu vực nhất định; quần xã gồm nhiều quần thể khác loài. Các quần thể tác động qua lại qua chuỗi và lưới thức ăn, tạo cân bằng sinh thái." },
+          { id: "protect", icon: "♻️", title: "Bảo vệ môi trường", text: "Bảo vệ đa dạng sinh học, trồng cây, giữ nguồn nước sạch chính là bảo vệ môi trường sống của con người. Hệ sinh thái cân bằng thì con người mới phát triển bền vững." }
+        ];
+        var QUIZZES9 = [
+          { id: "g9_breed1", type: "breed", topic: "Di truyền & biến dị", fact: "nst",
+            q: "Thỏ con vừa chào đời mang ADN của bố mẹ. Vật chất di truyền nằm chủ yếu ở đâu trong tế bào?",
+            opts: ["Trong nhân tế bào, trên các nhiễm sắc thể", "Trong màng tế bào", "Trong không bào"], ans: 0,
+            why: "Đúng rồi! ADN kết hợp với protein tạo thành nhiễm sắc thể trong nhân — mỗi loài có bộ NST đặc trưng (người 46, thỏ 44)." },
+          { id: "g9_breed2", type: "breed", topic: "Di truyền & biến dị", fact: "gene",
+            q: "Gen là gì?",
+            opts: ["Một loại tế bào", "Một đoạn ADN mang thông tin quy định một tính trạng", "Một cơ quan trong cơ thể"], ans: 1,
+            why: "Chính xác! Mỗi tính trạng như tầm nhìn, tốc độ, màu lông đều do các gen trên ADN quy định." },
+          { id: "g9_breed3", type: "breed", topic: "Di truyền & biến dị", fact: "mutation",
+            q: "Đột biến khác thường biến ở điểm nào?",
+            opts: ["Đột biến làm thay đổi vật chất di truyền và di truyền được cho thế hệ sau", "Đột biến chỉ do môi trường gây ra", "Đột biến không bao giờ di truyền"], ans: 0,
+            why: "Đúng rồi! Thường biến chỉ đổi kiểu hình do môi trường (không di truyền); đột biến đổi ngay ADN nên truyền được cho con cháu." },
+          { id: "g9_breed4", type: "breed", topic: "Di truyền & biến dị", fact: "mendel",
+            q: "Lai một thỏ nhìn rất xa với một thỏ nhìn gần. Thỏ con thường có tầm nhìn…",
+            opts: ["Y hệt bố", "Y hệt mẹ", "Ở khoảng giữa hai bố mẹ, vì tầm nhìn là tính trạng số lượng do nhiều gen cùng quy định"], ans: 2,
+            why: "Chính xác! Tính trạng số lượng (tầm nhìn, tốc độ, chiều cao…) do nhiều gen cùng tác động nên con thường mang giá trị trung gian — đúng như công thức lai trong game." },
+          { id: "g9_eat1", type: "eat", topic: "Sinh thái & bảo vệ môi trường", fact: "quansinh",
+            q: "Trong tự nhiên, nhiều chuỗi thức ăn đan xen, chia sẻ mắt xích với nhau tạo thành…",
+            opts: ["Lưới thức ăn", "Chuỗi ADN", "Vòng tuần hoàn nước"], ans: 0,
+            why: "Đúng rồi! Lưới thức ăn càng phức tạp, quần xã càng ổn định — mất một loài, nhiều loài khác bị ảnh hưởng theo." },
+          { id: "g9_eat2", type: "eat", topic: "Sinh thái & bảo vệ môi trường", fact: "quansinh",
+            q: "Nếu số lượng thỏ tăng quá mức trong một khu vực, điều gì dễ xảy ra?",
+            opts: ["Cây cỏ bị ăn kiệt, sau đó quần thể thỏ thiếu ăn và giảm xuống", "Cây mọc nhanh gấp đôi mãi mãi", "Không có gì thay đổi"], ans: 0,
+            why: "Chính xác! Đó là cân bằng sinh thái: số lượng cá thể trong quần thể luôn bị giới hạn bởi nguồn thức ăn và môi trường." },
+          { id: "g9_drink1", type: "drink", topic: "Sinh thái & bảo vệ môi trường", fact: "protect",
+            q: "Nguồn nước bị ô nhiễm sẽ ảnh hưởng đến hệ sinh thái như thế nào?",
+            opts: ["Chỉ bẩn nước, sinh vật không sao", "Sinh vật thủy sinh chết, chuỗi thức ăn bị đứt và cả hệ sinh thái suy thoái", "Làm cây mọc nhanh hơn"], ans: 1,
+            why: "Đúng rồi! Nước là môi trường sống của nhiều loài và là nhu cầu của mọi sinh vật — bảo vệ nguồn nước là bảo vệ cả hệ sinh thái." },
+          { id: "g9_death1", type: "death", topic: "Di truyền & biến dị", fact: "mutation",
+            q: "Trong đàn thỏ, những cá thể yếu, không thích nghi sẽ chết đi, cá thể khỏe sống sót và sinh sản. Đó là…",
+            opts: ["Chọn lọc tự nhiên", "Thường biến", "Quang hợp"], ans: 0,
+            why: "Chính xác! Chọn lọc tự nhiên giữ lại các biến dị có lợi — đột biến tạo ra biến dị, chọn lọc “sàng” chúng qua từng thế hệ, đó là động lực của tiến hóa." },
+          { id: "g9_wx1", type: "weather", topic: "Sinh thái & bảo vệ môi trường", fact: "protect",
+            q: "Biến đổi khí hậu (nắng nóng, hạn hán kéo dài) tác động đến hệ sinh thái như thế nào?",
+            opts: ["Không ảnh hưởng gì", "Làm nhiều loài mất môi trường sống, giảm đa dạng sinh học", "Làm mọi loài khỏe hơn"], ans: 1,
+            why: "Đúng rồi! Khí hậu là nhân tố vô sinh quan trọng; khí hậu thay đổi nhanh khiến nhiều loài không kịp thích nghi." },
+          { id: "g9_wx2", type: "weather", topic: "Di truyền & biến dị", fact: "thuongbien",
+            q: "Cùng một giống cây, khóm trồng nơi đủ nước cao lớn hơn hẳn khóm nơi khô hạn. Hiện tượng này là…",
+            opts: ["Đột biến gen", "Thường biến — biến đổi kiểu hình do môi trường, không di truyền", "Lai giống"], ans: 1,
+            why: "Chính xác! Kiểu gen giống nhau nhưng môi trường khác nhau cho kiểu hình khác nhau — đó là thường biến, và nó không truyền cho thế hệ sau." }
+        ];
+        var MISSIONS9 = [
+          { id: "g9m1", topic: "Di truyền & biến dị", icon: "🐣", title: "Lai tạo thế hệ mới", reward: 60,
+            desc: "Cho thỏ no đủ để sinh được 3 thỏ con.",
+            lesson: "Bài học: mỗi lần sinh sản là một lần tổ hợp lại gen của bố và mẹ — nguồn gốc của sự đa dạng trong loài.",
+            prog: function () { return { done: edu.counters.births >= 3, text: "Đã sinh " + Math.min(edu.counters.births, 3) + "/3 thỏ con" }; } },
+          { id: "g9m2", topic: "Di truyền & biến dị", icon: "🧬", title: "Bốn thế hệ liên tiếp", reward: 100,
+            desc: "Nuôi đàn thỏ đến khi xuất hiện một thỏ con đời 4 (chạm vào thỏ để xem đời của nó).",
+            lesson: "Bài học: theo dõi nhiều thế hệ liên tiếp là cách các nhà di truyền học nghiên cứu quy luật di truyền, như Menđen đã làm với đậu Hà Lan.",
+            prog: function () { return { done: edu.counters.maxGen >= 4, text: "Thế hệ cao nhất đã đạt: đời " + edu.counters.maxGen + "/4" }; } },
+          { id: "g9m3", topic: "ADN · NST · Chọn giống", icon: "🎨", title: "Lai đúng màu ADN mục tiêu", reward: 130,
+            desc: "Sinh một thỏ con có ADN màu gần màu tím mục tiêu " + dnaHex(DNA_TARGET) + " (độ lệch màu ≤ 80). Mẹo: chọn bố mẹ thiên đỏ và thiên xanh lam cho lai với nhau.",
+            lesson: "Bài học: chọn bố mẹ theo đặc điểm mong muốn chính là bước đầu của chọn giống — chọn lọc nhân tạo qua nhiều thế hệ.",
+            prog: function () {
+              if (edu.counters.bestDnaDist < 0) return { done: false, text: "Chưa có thỏ con nào — hãy cho thỏ no đủ để sinh sản" };
+              return { done: edu.counters.bestDnaDist <= 80, text: "Độ lệch gần nhất: " + Math.round(edu.counters.bestDnaDist) + " (cần ≤ 80)" };
+            } },
+          { id: "g9m4", topic: "Di truyền & biến dị", icon: "🚀", title: "Đột biến vượt trội cấp cao", reward: 120,
+            desc: "Sinh một thỏ con có tầm nhìn từ 6.2 ô trở lên, hoặc tốc độ từ 2.00 ô/giây trở lên.",
+            lesson: "Bài học: đột biến hiếm khi tạo ra cá thể vượt trội hẳn — cá thể đó có lợi thế sống sót và được chọn lọc tự nhiên giữ lại.",
+            prog: function () {
+              return { done: edu.counters.bestBabyVision >= 6.2 || edu.counters.bestBabySpeed >= 2.0,
+                       text: "Con tốt nhất: tầm nhìn " + edu.counters.bestBabyVision.toFixed(1) + " ô · tốc độ " + edu.counters.bestBabySpeed.toFixed(2) + " ô/giây" };
+            } },
+          { id: "g9m5", topic: "ADN · NST · Chọn giống", icon: "🌾", title: "Chọn giống nhiều thế hệ", reward: 110,
+            desc: "Sinh được tổng cộng 8 thỏ con qua các thế hệ.",
+            lesson: "Bài học: giống tốt không tạo ra trong một lần lai — nhà chọn giống phải chọn lọc kiên trì qua rất nhiều thế hệ.",
+            prog: function () { return { done: edu.counters.births >= 8, text: "Đã sinh " + Math.min(edu.counters.births, 8) + "/8 thỏ con" }; } },
+          { id: "g9m6", topic: "Sinh thái & bảo vệ môi trường", icon: "🔗", title: "Lưới thức ăn bền vững", reward: 100,
+            desc: "Đàn thỏ ăn tổng cộng 40 bữa mà nguồn cây vẫn kịp mọc lại.",
+            lesson: "Bài học: khai thác hợp lí nguồn thức ăn giúp lưới thức ăn bền vững; ăn kiệt nguồn sản xuất thì cả quần xã sụp đổ.",
+            prog: function () { return { done: edu.counters.eats >= 40, text: "Đã ăn " + Math.min(edu.counters.eats, 40) + "/40 bữa" }; } },
+          { id: "g9m7", topic: "Sinh thái & bảo vệ môi trường", icon: "🌍", title: "Quần thể phát triển", reward: 90,
+            desc: "Đàn thỏ đạt 12 con sống cùng lúc trên map.",
+            lesson: "Bài học: quần thể chỉ phát triển khi môi trường đủ sức chứa — thức ăn, nước và nơi ở là giới hạn tự nhiên.",
+            prog: function () { return { done: edu.counters.maxPop >= 12, text: "Đàn đông nhất: " + edu.counters.maxPop + "/12 con" }; } },
+          { id: "g9m8", topic: "Sinh thái & bảo vệ môi trường", icon: "♻️", title: "Bảo vệ môi trường sống", reward: 90,
+            desc: "Trên map có cùng lúc ít nhất 12 bụi cây, 8 cây to và 10 ô hồ nước.",
+            lesson: "Bài học: giữ rừng cây và nguồn nước chính là giữ môi trường sống cho muôn loài — và cho chính con người.",
+            prog: function () {
+              var b = countTiles(T.BUSH), tr = countTiles(T.TREE), w = countTiles(T.WATER);
+              return { done: b >= 12 && tr >= 8 && w >= 10,
+                       text: "Bụi cây " + Math.min(b, 12) + "/12 · Cây to " + Math.min(tr, 8) + "/8 · Hồ nước " + Math.min(w, 10) + "/10" };
+            } },
+          { id: "g9m9", topic: "Di truyền & biến dị", icon: "⚖️", title: "Chọn lọc tự nhiên", reward: 100,
+            desc: "Quan sát chọn lọc tự nhiên: có ít nhất 1 cá thể chết vì thiếu ăn hoặc nước, trong khi đàn vẫn sinh được 4 thỏ con.",
+            lesson: "Bài học: cá thể không thích nghi bị loại bỏ, cá thể thích nghi sống sót và truyền gen lại — đó là cơ chế của chọn lọc tự nhiên.",
+            prog: function () {
+              var d = edu.counters.starveDeaths + edu.counters.thirstDeaths;
+              return { done: d >= 1 && edu.counters.births >= 4,
+                       text: "Cá thể bị loại bỏ: " + d + "/1 · Đã sinh: " + Math.min(edu.counters.births, 4) + "/4 thỏ con" };
+            } }
+        ];
+
+        var GRADE_CONTENT = {
+          6: { facts: FACTS6, quizzes: QUIZZES6, missions: MISSIONS6, dna: DNA_TARGET },
+          7: { facts: FACTS, quizzes: QUIZZES, missions: MISSIONS, dna: DNA_TARGET },
+          8: { facts: FACTS8, quizzes: QUIZZES8, missions: MISSIONS8, dna: DNA_TARGET },
+          9: { facts: FACTS9, quizzes: QUIZZES9, missions: MISSIONS9, dna: DNA_TARGET }
+        };
+
+        /* per-grade progress stores: solved quizzes, unlocked facts,
+           finished missions and stars are kept separately for each grade */
+        edu.grade = 7;
+        edu.per = {};
+        [6, 7, 8, 9].forEach(function (g) {
+          edu.per[g] = (g === 7)
+            ? { solved: edu.solved, factsOpen: edu.factsOpen, missionsDone: edu.missionsDone, stars: edu.stars }
+            : { solved: {}, factsOpen: {}, missionsDone: {}, stars: 0 };
+        });
+        function setGrade(g, silent) {
+          var gc = GRADE_CONTENT[g];
+          if (!gc) return;
+          edu.grade = g;
+          var st = edu.per[g];
+          edu.solved = st.solved;
+          edu.factsOpen = st.factsOpen;
+          edu.missionsDone = st.missionsDone;
+          edu.stars = st.stars;
+          FACTS = gc.facts; QUIZZES = gc.quizzes; MISSIONS = gc.missions;
+          DNA_TARGET = gc.dna;
+          document.querySelectorAll("#gradeBtns button").forEach(function (b) {
+            b.classList.toggle("active", parseInt(b.dataset.grade, 10) === g);
+          });
+          var gd = document.getElementById("gradeDesc");
+          if (gd) gd.textContent = GRADE_META[g].desc;
+          var ml = document.getElementById("gradeMissionLabel");
+          if (ml) ml.textContent = "Lớp " + g;
+          var fl = document.getElementById("gradeFactLabel");
+          if (fl) fl.textContent = "Lớp " + g;
+          buildEduDom();
+          eduScore();
+          eduPanelTick();
+          if (!silent) toast("🎒 Đã chuyển sang Lớp " + g + " — " + GRADE_META[g].topics + ". Nhiệm vụ, câu hỏi và thẻ kiến thức đã đổi theo khối này, tiến độ từng khối được lưu riêng!");
+        }
+        document.querySelectorAll("#gradeBtns button").forEach(function (b) {
+          b.addEventListener("click", function () { setGrade(parseInt(b.dataset.grade, 10)); });
+        });
+
         /* ---- edu DOM ---- */
         var eduStarsEl = document.getElementById("eduStars");
         var eduPointsEl = document.getElementById("eduPoints");
@@ -1749,13 +2137,15 @@
         function eduScore() {
           var nf = 0, k;
           for (k in edu.factsOpen) if (edu.factsOpen[k]) nf++;
-          eduStarsEl.textContent = edu.stars + "/9";
+          eduStarsEl.textContent = edu.stars + "/" + MISSIONS.length;
           eduPointsEl.textContent = edu.points;
           eduFactsEl.textContent = nf + "/" + FACTS.length;
-          if (edu.stars >= MISSIONS.length) eduSummaryEl.hidden = false;
+          eduSummaryEl.hidden = !(edu.stars >= MISSIONS.length);
         }
-        (function buildEduDom() {
+        function buildEduDom() {
           var mg = document.getElementById("missionGrid");
+          mg.innerHTML = "";
+          missionEls = {};
           MISSIONS.forEach(function (m) {
             var d = document.createElement("div");
             d.className = "mission";
@@ -1767,8 +2157,14 @@
               '<div class="m-lesson">' + m.lesson + '</div>';
             mg.appendChild(d);
             missionEls[m.id] = { card: d, prog: d.querySelector(".m-prog"), title: d.querySelector(".m-title") };
+            if (edu.missionsDone[m.id]) {
+              d.classList.add("done");
+              d.querySelector(".m-title").textContent = "⭐ " + m.icon + " " + m.title;
+            }
           });
           var fg = document.getElementById("factGrid");
+          fg.innerHTML = "";
+          factEls = {};
           FACTS.forEach(function (f) {
             var d = document.createElement("div");
             d.className = "fact locked";
@@ -1776,9 +2172,13 @@
               '<div class="f-text">🔒 Trả lời đúng một câu hỏi Sinh học để mở thẻ kiến thức này.</div>';
             fg.appendChild(d);
             factEls[f.id] = { card: d, text: d.querySelector(".f-text"), fact: f };
+            if (edu.factsOpen[f.id]) {
+              d.classList.remove("locked");
+              d.querySelector(".f-text").textContent = f.text;
+            }
           });
           eduScore();
-        })();
+        }
         function unlockFact(id) {
           if (edu.factsOpen[id]) return;
           edu.factsOpen[id] = true;
@@ -1797,6 +2197,7 @@
             if (p.done && !edu.missionsDone[m.id]) {
               edu.missionsDone[m.id] = true;
               edu.stars++;
+              edu.per[edu.grade].stars = edu.stars;
               edu.points += m.reward;
               el.card.classList.add("done");
               el.title.textContent = "⭐ " + m.icon + " " + m.title;
@@ -1828,7 +2229,7 @@
           sim.running = false;
           syncSpeedBtns();
           updateTimePanel();
-          quizTopicEl.textContent = "Sinh học · " + q.topic;
+          quizTopicEl.textContent = "Lớp " + edu.grade + " · " + q.topic;
           quizQEl.textContent = q.q;
           quizFeedbackEl.textContent = "";
           quizDoneBtn.hidden = true;
@@ -1890,6 +2291,7 @@
         function eduOnBirth(baby) {
           var c = edu.counters;
           c.births++;
+          if (baby.gen > c.maxGen) c.maxGen = baby.gen;
           if (baby.vision > c.bestBabyVision) c.bestBabyVision = baby.vision;
           if (baby.speed > c.bestBabySpeed) c.bestBabySpeed = baby.speed;
           var d = Math.hypot(baby.dna.r - DNA_TARGET.r, baby.dna.g - DNA_TARGET.g, baby.dna.b - DNA_TARGET.b);
@@ -1918,7 +2320,8 @@
           animals[2].sex = "M"; animals[3].sex = "F";
         }
         updateAnimalPanel();
-        toast("🎓 Chế độ học Sinh học đã bật: làm 9 nhiệm vụ ở Góc học Sinh học, và trả lời câu hỏi bật lên khi thỏ ăn · uống · sinh con để ghi điểm, nhận sao và mở thẻ kiến thức!");
+        setGrade(7, true);
+        toast("🎓 Game Sinh học THCS khối 6–9: chọn khối lớp của cậu ở Góc học Sinh học, làm 9 nhiệm vụ của khối đó và trả lời câu hỏi bật lên khi thỏ ăn · uống · sinh con để ghi điểm, nhận sao và mở thẻ kiến thức!");
         if (rafId) cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(render);
       })();
