@@ -1,0 +1,1927 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Vườn Sinh Học 2D — Hệ sinh thái · Chuỗi thức ăn · Di truyền</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #eef4e6;
+        --bg-soft: #e2edd3;
+        --panel: #ffffff;
+        --panel-edge: #cfdcbc;
+        --ink: #22331a;
+        --ink-soft: #55663f;
+        --accent: #2e7d32;
+        --accent-strong: #1b5e20;
+        --accent-ink: #ffffff;
+        --water: #2196c9;
+        --chip: #f2f7e9;
+        --danger: #b3402e;
+        --shadow: 0 2px 10px rgba(34, 51, 26, .12);
+        --canvas-frame: #8aa864;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16200f;
+          --bg-soft: #1d2a14;
+          --panel: #223118;
+          --panel-edge: #3a4d27;
+          --ink: #e6f0d8;
+          --ink-soft: #a9bd8f;
+          --accent: #57a75c;
+          --accent-strong: #7cc47f;
+          --accent-ink: #0f1c0a;
+          --water: #3aa7dd;
+          --chip: #2a3d1c;
+          --danger: #e08a76;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .45);
+          --canvas-frame: #4c6633;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 14px 14px 28px; }
+
+      h1 { font-size: 1.35rem; margin: 2px 0 2px; letter-spacing: .2px; }
+      .sub { color: var(--ink-soft); margin: 0 0 14px; font-size: .95rem; }
+
+      .layout { display: flex; gap: 14px; align-items: flex-start; }
+      .side { width: 300px; flex: 0 0 300px; display: flex; flex-direction: column; gap: 12px; }
+      .stage { flex: 1 1 auto; min-width: 0; }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--panel-edge);
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+      }
+      .panel h2 { font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin: 0 0 10px; }
+
+      /* ---- size controls ---- */
+      .size-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+      .size-field { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--ink-soft); }
+      .size-field input {
+        width: 74px; padding: 6px 8px; font-size: 1rem; font-weight: 600;
+        border: 1.5px solid var(--panel-edge); border-radius: 9px;
+        background: var(--chip); color: var(--ink);
+      }
+      .size-x { font-weight: 700; padding-bottom: 9px; color: var(--ink-soft); }
+      .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .presets button {
+        border: 1.5px solid var(--panel-edge); background: var(--chip); color: var(--ink);
+        border-radius: 999px; padding: 4px 11px; font-size: .83rem; cursor: pointer; min-height: 2.25rem;
+      }
+      .presets button:hover { border-color: var(--accent); }
+
+      /* ---- tool grid ---- */
+      .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .tool {
+        display: flex; align-items: center; gap: 9px;
+        border: 2px solid var(--panel-edge); background: var(--chip); color: var(--ink);
+        border-radius: 11px; padding: 7px 9px; font-size: .92rem; font-weight: 600;
+        cursor: pointer; text-align: left; min-height: 2.75rem;
+      }
+      .tool svg { flex: 0 0 26px; }
+      .tool:hover { border-color: var(--accent); }
+      .tool.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+      .tool.active svg .keep { }
+
+      .brush-row { display: flex; gap: 6px; }
+      .brush-row button {
+        flex: 1; border: 1.5px solid var(--panel-edge); background: var(--chip); color: var(--ink);
+        border-radius: 9px; font-weight: 700; cursor: pointer; min-height: 2.25rem;
+      }
+      .brush-row button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+      /* ---- action buttons ---- */
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .btn {
+        border: 1.5px solid var(--panel-edge); background: var(--chip); color: var(--ink);
+        border-radius: 10px; padding: 7px 8px; font-size: .9rem; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 2.5rem;
+      }
+      .btn:hover { border-color: var(--accent); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.primary:hover { background: var(--accent-strong); }
+      .btn.danger { color: var(--danger); }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn:disabled:hover { border-color: var(--panel-edge); }
+      .btn.wide { grid-column: 1 / -1; }
+
+      /* ---- stats ---- */
+      .stats { display: flex; flex-wrap: wrap; gap: 6px; }
+      .stat {
+        background: var(--chip); border: 1px solid var(--panel-edge); border-radius: 999px;
+        padding: 3px 10px; font-size: .82rem; display: inline-flex; gap: 6px; align-items: center;
+      }
+      .stat b { font-variant-numeric: tabular-nums; }
+      .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+      /* ---- stage ---- */
+      .stage-bar {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .stage-bar .left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .map-name { font-weight: 700; font-size: 1.02rem; }
+      .map-dims { color: var(--ink-soft); font-size: .88rem; font-variant-numeric: tabular-nums; }
+      .canvas-shell {
+        background: var(--bg-soft);
+        border: 3px solid var(--canvas-frame);
+        border-radius: 14px;
+        padding: 10px;
+        box-shadow: var(--shadow);
+      }
+      canvas#map {
+        display: block; width: 100%; height: auto; border-radius: 6px;
+        touch-action: none; cursor: crosshair; background: #69a84f;
+      }
+      .hint { color: var(--ink-soft); font-size: .87rem; margin: 10px 2px 0; }
+      .toast {
+        min-height: 1.4em; font-size: .9rem; color: var(--accent-strong); font-weight: 600; margin-top: 6px;
+      }
+      @media (prefers-color-scheme: dark) { .toast { color: var(--accent-strong); } }
+
+      /* ---- animals ---- */
+      .animal-info {
+        margin-top: 10px; background: var(--chip); border: 1px solid var(--panel-edge);
+        border-radius: 10px; padding: 9px 11px; font-size: .88rem;
+      }
+      .animal-info .a-name { font-weight: 700; font-size: .95rem; }
+      .animal-info .a-row { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+      .meter { height: 8px; background: rgba(90, 110, 70, .25); border-radius: 99px; overflow: hidden; margin: 2px 0 7px; }
+      .meter > i { display: block; height: 100%; border-radius: 99px; transition: width .3s linear; }
+
+      input[type="file"] { display: none; }
+
+      /* ---- education mode: Biology ---- */
+      .edu { margin-bottom: 14px; }
+      .edu-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+      .edu .edu-title { text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--ink); margin: 0; }
+      .score-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .edu-goal { margin: 10px 0 0; font-size: .93rem; }
+      .edu-h3 { font-size: .95rem; margin: 14px 0 8px; }
+      .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 5px; margin-top: 10px; }
+      .chain-node {
+        background: var(--chip); border: 1px solid var(--panel-edge); border-radius: 10px;
+        padding: 6px 10px; font-size: .8rem; color: var(--ink-soft); text-align: center; flex: 1 1 120px;
+      }
+      .chain-node b { display: block; font-size: .9rem; color: var(--ink); }
+      .chain-arrow { align-self: center; color: var(--accent-strong); font-weight: 700; }
+      .edu-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+      .edu-actions .hint { margin: 0; flex: 1 1 260px; }
+      .missions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .mission {
+        border: 1.5px solid var(--panel-edge); background: var(--chip); border-radius: 11px;
+        padding: 9px 11px; font-size: .86rem;
+      }
+      .mission .m-topic { font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); font-weight: 700; }
+      .mission .m-title { font-weight: 700; font-size: .93rem; margin: 2px 0; }
+      .mission .m-desc { color: var(--ink-soft); }
+      .mission .m-prog { margin-top: 6px; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+      .mission .m-reward { color: var(--ink-soft); font-size: .8rem; margin-top: 2px; }
+      .mission .m-lesson { display: none; margin-top: 6px; font-size: .82rem; }
+      .mission.done { border-color: var(--accent); }
+      .mission.done .m-lesson { display: block; }
+      .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .fact {
+        border: 1.5px solid var(--panel-edge); background: var(--chip); border-radius: 11px;
+        padding: 9px 11px; font-size: .85rem;
+      }
+      .fact .f-title { font-weight: 700; font-size: .9rem; }
+      .fact.locked { opacity: .55; }
+      .fact.locked .f-text { font-style: italic; color: var(--ink-soft); }
+      .edu-summary {
+        margin: 14px 0 0; padding: 10px 12px; border: 1.5px solid var(--accent); border-radius: 11px;
+        background: var(--chip); font-size: .92rem;
+      }
+      @media (max-width: 900px) { .missions, .facts { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 560px) { .missions, .facts { grid-template-columns: 1fr; } }
+
+      /* ---- quiz modal ---- */
+      .quiz-backdrop {
+        position: fixed; inset: 0; z-index: 60; padding: 14px;
+        background: rgba(15, 25, 10, .55);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .quiz-backdrop[hidden] { display: none; }
+      .quiz-card {
+        background: var(--panel); color: var(--ink); border: 1px solid var(--panel-edge);
+        border-radius: 16px; box-shadow: var(--shadow);
+        width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; padding: 18px;
+      }
+      .quiz-topic {
+        display: inline-block; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+        background: var(--chip); border: 1px solid var(--panel-edge); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft);
+      }
+      .quiz-q { font-size: 1.08rem; font-weight: 700; margin: 12px 0 4px; }
+      .quiz-opts { display: grid; gap: 8px; margin-top: 12px; }
+      .quiz-opt {
+        border: 1.5px solid var(--panel-edge); background: var(--chip); color: var(--ink);
+        border-radius: 10px; padding: 9px 12px; font-size: .95rem; font-weight: 600; cursor: pointer;
+        text-align: left; min-height: 2.75rem;
+      }
+      .quiz-opt:hover { border-color: var(--accent); }
+      .quiz-opt.correct { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .quiz-opt.wrong { background: rgba(179, 64, 46, .14); border-color: var(--danger); color: var(--danger); }
+      .quiz-opt:disabled { cursor: default; }
+      .quiz-feedback { min-height: 1.4em; font-size: .92rem; margin-top: 12px; }
+      .quiz-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+
+      @media (max-width: 820px) {
+        .layout { flex-direction: column; }
+        .side { width: 100%; flex: none; order: 2; }
+        .stage { order: 1; width: 100%; }
+        .tools { grid-template-columns: 1fr 1fr 1fr; }
+      }
+      @media (max-width: 480px) {
+        .tools { grid-template-columns: 1fr 1fr; }
+        .wrap { padding: 10px 10px 22px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>🌿 Vườn Sinh Học 2D</h1>
+      <p class="sub">Game học Sinh học: tự tay dựng một <b>hệ sinh thái</b> — chỉnh kích thước map, vẽ hồ nước, bụi cây, cây, đá, hoa — rồi nuôi đàn thỏ sống theo <b>chuỗi thức ăn</b> và <b>di truyền</b> tầm nhìn, tốc độ và màu ADN qua các thế hệ. Hoàn thành 9 nhiệm vụ, trả lời các câu hỏi bật lên khi thỏ ăn · uống · sinh con để ghi điểm, nhận sao và mở thẻ kiến thức trong Sổ tay Sinh học.</p>
+
+      <section class="panel edu" aria-label="Góc học Sinh học">
+        <div class="edu-head">
+          <h2 class="edu-title">🎓 Góc học Sinh học — Hệ sinh thái · Chuỗi thức ăn · Di truyền</h2>
+          <div class="score-chips">
+            <span class="stat">⭐ Sao <b id="eduStars">0/9</b></span>
+            <span class="stat">🏅 Điểm <b id="eduPoints">0</b></span>
+            <span class="stat">📚 Kiến thức <b id="eduFacts">0/12</b></span>
+          </div>
+        </div>
+        <p class="edu-goal">🎯 <b>Mục tiêu học tập:</b> hoàn thành cả <b>9 nhiệm vụ</b> ở 3 chủ đề và mở hết <b>12 thẻ kiến thức</b> để nhận danh hiệu <b>🏆 Nhà Sinh học nhí</b>. Cách chơi vẫn như cũ: dựng map đủ thức ăn + nước, giữ đàn thỏ sống và sinh sản — game sẽ tự dạy cậu vì sao mọi chuyện xảy ra.</p>
+        <div class="chain" aria-label="Chuỗi thức ăn trong game">
+          <span class="chain-node"><b>☀️ Mặt trời</b>Nguồn năng lượng</span>
+          <span class="chain-arrow">➜</span>
+          <span class="chain-node"><b>🌿 Bụi cây &amp; hoa</b>Sinh vật sản xuất</span>
+          <span class="chain-arrow">➜</span>
+          <span class="chain-node"><b>🐰 Thỏ</b>Sinh vật tiêu thụ bậc 1</span>
+          <span class="chain-arrow">➜</span>
+          <span class="chain-node"><b>💀 Thỏ chết đi</b>Xác sinh vật</span>
+          <span class="chain-arrow">➜</span>
+          <span class="chain-node"><b>🦠 Vi sinh vật</b>Sinh vật phân hủy</span>
+          <span class="chain-arrow">➜</span>
+          <span class="chain-node"><b>🌱 Đất giàu dinh dưỡng</b>Nuôi cây lớn tiếp</span>
+        </div>
+        <div class="edu-actions">
+          <button class="btn primary" id="btnQuizNow" type="button">❓ Trả lời câu hỏi ngay</button>
+          <span class="hint">Câu hỏi cũng tự bật lên (và tạm dừng game) mỗi khi thỏ ăn, uống nước, sinh con hay chết — trả lời đúng được <b>+20 điểm</b> và mở 1 thẻ kiến thức.</span>
+        </div>
+        <h3 class="edu-h3">🎯 Nhiệm vụ Sinh học</h3>
+        <div class="missions" id="missionGrid"></div>
+        <h3 class="edu-h3">📚 Sổ tay kiến thức — những gì cậu đã học</h3>
+        <div class="facts" id="factGrid"></div>
+        <p class="edu-summary" id="eduSummary" hidden>🏆 <b>Hoàn thành cả 3 chủ đề!</b> Nhìn lại những gì cậu đã học: một <b>hệ sinh thái</b> gồm sinh vật và môi trường sống gắn bó với nhau; <b>chuỗi thức ăn</b> bắt đầu từ sinh vật sản xuất (cây xanh) và năng lượng truyền từ Mặt Trời qua từng bậc; các đặc điểm được <b>di truyền</b> qua ADN từ bố mẹ sang con, còn <b>đột biến</b> tạo ra khác biệt giúp sinh vật thích nghi. Cứ chơi tiếp để lai ra những thế hệ thỏ mới nhé!</p>
+      </section>
+
+      <div class="layout">
+        <aside class="side">
+          <section class="panel" aria-label="Kích thước map">
+            <h2>Kích thước map (ô)</h2>
+            <div class="size-row">
+              <label class="size-field">Dài (ngang)
+                <input id="inW" type="number" min="6" max="60" step="1" value="24" inputmode="numeric" />
+              </label>
+              <span class="size-x">×</span>
+              <label class="size-field">Rộng (dọc)
+                <input id="inH" type="number" min="6" max="40" step="1" value="16" inputmode="numeric" />
+              </label>
+              <button class="btn primary" id="btnResize" type="button">Đổi cỡ</button>
+            </div>
+            <div class="presets" role="group" aria-label="Cỡ map có sẵn">
+              <button type="button" data-preset="16,12">Nhỏ 16×12</button>
+              <button type="button" data-preset="24,16">Vừa 24×16</button>
+              <button type="button" data-preset="32,22">Lớn 32×22</button>
+              <button type="button" data-preset="44,18">Siêu rộng 44×18</button>
+              <button type="button" data-preset="20,28">Dọc 20×28</button>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Công cụ vẽ">
+            <h2>Chọn vật để vẽ</h2>
+            <div class="tools" id="toolGrid">
+              <button type="button" class="tool" data-tool="water">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3 C13 3 5 12 5 17 a8 8 0 0 0 16 0 C21 12 13 3 13 3 Z" fill="#2196c9"/><path d="M9 17 a4.5 4.5 0 0 0 4 4.4" stroke="#bfe6f7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                Hồ nước
+              </button>
+              <button type="button" class="tool" data-tool="bush">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="17" r="6" fill="#4c9a4c"/><circle cx="17" cy="17" r="6.5" fill="#3d8a3d"/><circle cx="13" cy="11" r="6" fill="#5cb85c"/><circle cx="10" cy="14" r="1.4" fill="#e2543e"/><circle cx="16" cy="12" r="1.4" fill="#e2543e"/><circle cx="14" cy="18" r="1.4" fill="#e2543e"/></svg>
+                Bụi cây
+              </button>
+              <button type="button" class="tool" data-tool="tree">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="11.6" y="16" width="2.8" height="7" rx="1" fill="#7a4a21"/><circle cx="13" cy="10" r="7.5" fill="#2e7d32"/><circle cx="8.5" cy="14" r="5" fill="#388e3c"/><circle cx="17.5" cy="14" r="5" fill="#388e3c"/></svg>
+                Cây to
+              </button>
+              <button type="button" class="tool" data-tool="rock">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 20 L7 10 L13 5 L20 8 L22 20 Z" fill="#8d99a6"/><path d="M7 10 L13 5 L14 20 L4 20 Z" fill="#a7b3bf"/><path d="M13 5 L20 8 L17 13 L12 11 Z" fill="#c2ccd4"/></svg>
+                Đá
+              </button>
+              <button type="button" class="tool" data-tool="flower">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 13 L13 23" stroke="#3d8a3d" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="7" r="3" fill="#ffd54a"/><circle cx="8.5" cy="10" r="3" fill="#ff8a80"/><circle cx="17.5" cy="10" r="3" fill="#ff8a80"/><circle cx="13" cy="9.5" r="2.2" fill="#fff3c4"/></svg>
+                Hoa
+              </button>
+              <button type="button" class="tool" data-tool="path">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="3" width="20" height="20" rx="3" fill="#c9a15f"/><circle cx="9" cy="9" r="1.6" fill="#a97f3f"/><circle cx="17" cy="13" r="1.9" fill="#a97f3f"/><circle cx="10" cy="18" r="1.4" fill="#a97f3f"/><circle cx="19" cy="19" r="1.2" fill="#8a652c"/></svg>
+                Đường đất
+              </button>
+              <button type="button" class="tool" data-tool="fill">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 4 L18 4 L20 12 L4 12 Z" fill="#5b7fa6"/><path d="M4 12 L20 12 L18.4 20 a2 2 0 0 1 -2 1.6 L7.6 21.6 a2 2 0 0 1 -2 -1.6 Z" fill="#7fa3c7"/><path d="M21 15 c0 0 -2.6 3.2 -2.6 5 a2.6 2.6 0 0 0 5.2 0 c0 -1.8 -2.6 -5 -2.6 -5 Z" fill="#2196c9"/></svg>
+                Đổ đầy vùng
+              </button>
+              <button type="button" class="tool" data-tool="grass">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="3" width="20" height="20" rx="3" fill="#69a84f"/><path d="M8 20 C8 15 7 12 5.5 9 M13 21 C13 16 13 12 13 8 M18 20 C18 15 19 12 20.5 9" stroke="#3d7a2e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                Xóa về cỏ
+              </button>
+            </div>
+            <h2 style="margin-top:14px;">Cỡ cọ</h2>
+            <div class="brush-row" id="brushRow" role="group" aria-label="Cỡ cọ">
+              <button type="button" data-brush="1" class="active">1 ô</button>
+              <button type="button" data-brush="2">2×2</button>
+              <button type="button" data-brush="3">3×3</button>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Thao tác với map">
+            <h2>Thao tác</h2>
+            <div class="actions">
+              <button class="btn" id="btnUndo" type="button">↩ Hoàn tác</button>
+              <button class="btn" id="btnRedo" type="button">↪ Làm lại</button>
+              <button class="btn" id="btnGrid" type="button" aria-pressed="true">Lưới ô: Bật</button>
+              <button class="btn danger" id="btnClear" type="button">Xóa hết map</button>
+              <button class="btn primary wide" id="btnRandom" type="button">🎲 Tạo map ngẫu nhiên</button>
+              <button class="btn" id="btnSave" type="button">⬇ Lưu map (file)</button>
+              <button class="btn" id="btnLoad" type="button">⬆ Mở map đã lưu</button>
+              <button class="btn wide" id="btnPng" type="button">🖼 Xuất ảnh PNG của map</button>
+            </div>
+            <input type="file" id="fileLoad" accept=".json,application/json" />
+            <p class="hint" style="margin-top:10px;">“Lưu map” tải xuống một file .json — mở lại file đó ở nút “Mở map đã lưu” để chơi tiếp map của mình trên bất kỳ máy nào.</p>
+          </section>
+
+          <section class="panel" aria-label="Sinh vật">
+            <h2>Sinh vật — chỉ 1 loài: Thỏ 🐰</h2>
+            <div class="actions">
+              <button class="btn primary" id="btnAddRabbit" type="button">🐰 Thêm 1 thỏ</button>
+              <button class="btn" id="btnAdd5Rabbits" type="button">Thêm 5 thỏ</button>
+              <button class="btn danger wide" id="btnClearAnimals" type="button">Xóa hết thỏ</button>
+            </div>
+            <div class="stats" id="animalStats" style="margin-top:10px;"></div>
+            <div class="animal-info" id="animalInfo">Chạm vào một con thỏ trên map để xem thuộc tính của nó: tầm nhìn, tốc độ, mức đói, mức khát…</div>
+            <p class="hint" style="margin-top:8px;">Thỏ tự tìm bụi cây và hoa để ăn, ra bờ hồ để uống nước. Trên đầu mỗi con thỏ luôn có <b>2 thanh nhỏ</b>: thanh <b>xanh lá / cam</b> là đồ ăn, thanh <b>xanh dương</b> là nước uống — thanh nào tụt thấp là con đó đang đói hoặc khát, khỏi cần chạm vào mới biết. <b>Chỉ khi NO ĐỦ thỏ mới sinh sản</b>: cả hai con trưởng thành phải có thanh Đói và Khát từ <b>75% trở lên</b> (trên đầu hiện 💕) thì gặp nhau mới sinh thỏ con — con nhận tầm nhìn và tốc độ bằng <b>trung bình của bố mẹ</b>, cộng thêm một chút <b>đột biến</b> ngẫu nhiên. <b>Cây to và hồ nước là vĩnh viễn</b>: thỏ không ăn cây, uống nước bao nhiêu hồ cũng không cạn, và chúng không biến mất theo thời gian — chỉ bụi cây và hoa mới bị ăn hết (thành cỏ rồi mọc lan lại). Mỗi con thỏ là một <b>hình tròn mang màu ADN riêng</b> (mã ADN gồm 3 số Đỏ · Lục · Lam): thỏ con nhận ADN màu bằng cách <b>pha trộn màu của bố mẹ</b> cộng một chút đột biến, nên màu của con gần giống bố mẹ nhưng không bao giờ y hệt — chạm vào một con thỏ để xem mã ADN của nó. Thỏ cạn thức ăn hoặc nước uống sẽ yếu dần rồi chết — nhớ vẽ đủ bụi cây, hoa và hồ nước cho đàn thỏ sống nhé!</p>
+          </section>
+
+          <section class="panel" aria-label="Thời gian và thời tiết">
+            <h2>Thời gian &amp; thời tiết</h2>
+            <div class="animal-info" style="margin-top:0;">
+              <span class="a-name" id="clockBig">📅 Ngày 1 — 08:00</span>
+              <div class="a-row"><span>Thời tiết</span><b id="weatherNow">☀️ Nắng</b></div>
+              <div class="a-row"><span>Tốc độ thời gian</span><b id="speedNow">1×</b></div>
+            </div>
+            <h2 style="margin-top:14px;">Tốc độ thời gian</h2>
+            <div class="brush-row" id="speedRow" role="group" aria-label="Tốc độ thời gian">
+              <button type="button" data-speed="pause">⏸ Dừng</button>
+              <button type="button" data-speed="0.5">0.5×</button>
+              <button type="button" data-speed="1" class="active">1×</button>
+              <button type="button" data-speed="2">2×</button>
+              <button type="button" data-speed="4">4×</button>
+            </div>
+            <h2 style="margin-top:14px;">Thời tiết</h2>
+            <div class="brush-row" id="weatherRow" role="group" aria-label="Chọn thời tiết">
+              <button type="button" data-weather="sun" class="active">☀️ Nắng</button>
+              <button type="button" data-weather="cloud">⛅ Mây</button>
+              <button type="button" data-weather="rain">🌧️ Mưa</button>
+            </div>
+            <div class="actions" style="margin-top:8px;">
+              <button class="btn wide" id="btnWeatherAuto" type="button" aria-pressed="true">🔄 Tự đổi thời tiết: Bật</button>
+            </div>
+            <p class="hint" style="margin-top:8px;">Tốc độ thời gian điều khiển cả đồng hồ ngày/đêm: để nhanh thì thỏ đói &amp; khát nhanh hơn, bụi cây/hoa mọc nhanh hơn và thời tiết cũng đổi nhanh hơn theo. <b>🌧️ Mưa</b> làm bụi cây và hoa mọc lan nhanh gấp nhiều lần. <b>☀️ Nắng</b> làm thỏ khát nhanh hơn 1,5 lần — nhớ có đủ hồ nước. Thời tiết tự đổi sau vài giờ trong game, hoặc bấm nút để chọn ngay.</p>
+          </section>
+
+          <section class="panel" aria-label="Thống kê map">
+            <h2>Map có gì</h2>
+            <div class="stats" id="stats"></div>
+          </section>
+        </aside>
+
+        <main class="stage">
+          <div class="stage-bar">
+            <div class="left">
+              <span class="map-name">Bản đồ của Phạm</span>
+              <span class="map-dims" id="dimsLabel"></span>
+              <span class="stat" id="clockLabel">📅 Ngày 1 · 08:00</span>
+              <span class="stat" id="weatherLabel">☀️ Nắng</span>
+            </div>
+            <span class="map-dims" id="cursorLabel">Di chuột / chạm lên map để xem ô</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="map" width="720" height="480"></canvas>
+          </div>
+          <p class="hint">Mẹo: chọn “Đổ đầy vùng” rồi chạm vào một vùng cỏ để biến cả vùng thành hồ nước. Giữ và kéo để vẽ liên tục. Phím tắt: Ctrl+Z hoàn tác, Ctrl+Y làm lại.</p>
+          <p class="toast" id="toast" role="status" aria-live="polite"></p>
+        </main>
+      </div>
+    </div>
+
+    <div class="quiz-backdrop" id="quizBackdrop" hidden>
+      <div class="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quizQ">
+        <span class="quiz-topic" id="quizTopic">Sinh học</span>
+        <div class="quiz-q" id="quizQ"></div>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+        <div class="quiz-actions">
+          <button class="btn" id="quizSkip" type="button">Để sau</button>
+          <button class="btn primary" id="quizDone" type="button" hidden>Tiếp tục chơi ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // Tile codes
+        var T = { GRASS: 0, WATER: 1, BUSH: 2, TREE: 3, ROCK: 4, FLOWER: 5, PATH: 6 };
+        var TILE_NAMES = ["Cỏ", "Hồ nước", "Bụi cây", "Cây to", "Đá", "Hoa", "Đường đất"];
+        var TILE_COLORS = ["#69a84f", "#2196c9", "#4c9a4c", "#2e7d32", "#8d99a6", "#ff8a80", "#c9a15f"];
+        var TOOL_TILE = { water: T.WATER, bush: T.BUSH, tree: T.TREE, rock: T.ROCK, flower: T.FLOWER, path: T.PATH, grass: T.GRASS };
+
+        var TILE = 30; // logical px per tile
+        var state = {
+          w: 24, h: 16,
+          grid: null,
+          tool: "water",
+          brush: 1,
+          showGrid: true,
+          painting: false,
+          lastTile: null
+        };
+
+        var canvas = document.getElementById("map");
+        var ctx = canvas.getContext("2d");
+        var dimsLabel = document.getElementById("dimsLabel");
+        var cursorLabel = document.getElementById("cursorLabel");
+        var statsEl = document.getElementById("stats");
+        var toastEl = document.getElementById("toast");
+        var inW = document.getElementById("inW");
+        var inH = document.getElementById("inH");
+
+        var undoStack = [], redoStack = [];
+        var toastTimer = null;
+
+        function makeGrid(w, h, fill) {
+          var g = new Array(h);
+          for (var y = 0; y < h; y++) { g[y] = new Array(w).fill(fill || 0); }
+          return g;
+        }
+        function cloneGrid(g) { return g.map(function (row) { return row.slice(); }); }
+
+        // Deterministic per-tile variation so the map doesn't flicker between frames
+        function hash(x, y, seed) {
+          var n = (x * 374761393 + y * 668265263 + (seed || 0) * 974634211) ^ 0x5bf03635;
+          n = (n ^ (n >> 13)) * 1274126177;
+          return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+        }
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.textContent = ""; }, 3200);
+        }
+
+        /* ---------------- drawing ---------------- */
+
+        function drawScene(c, w, h, grid, time, tilePx, showGrid) {
+          var x, y, code;
+          // grass base with a subtle checker + speckle
+          for (y = 0; y < h; y++) {
+            for (x = 0; x < w; x++) {
+              var px = x * tilePx, py = y * tilePx;
+              c.fillStyle = ((x + y) % 2 === 0) ? "#6cab52" : "#64a34b";
+              c.fillRect(px, py, tilePx, tilePx);
+              var r = hash(x, y, 1);
+              if (r > 0.55) {
+                c.strokeStyle = "rgba(46,105,32,.5)";
+                c.lineWidth = Math.max(1, tilePx * 0.05);
+                c.beginPath();
+                var bx = px + tilePx * (0.25 + r * 0.4), by = py + tilePx * 0.85;
+                c.moveTo(bx, by);
+                c.lineTo(bx + tilePx * 0.06, by - tilePx * 0.28);
+                c.moveTo(bx + tilePx * 0.18, by);
+                c.lineTo(bx + tilePx * 0.3, by - tilePx * 0.22);
+                c.stroke();
+              }
+            }
+          }
+          // features
+          for (y = 0; y < h; y++) {
+            for (x = 0; x < w; x++) {
+              code = grid[y][x];
+              if (code !== T.GRASS) drawTile(c, code, x, y, tilePx, time);
+            }
+          }
+          if (showGrid) {
+            c.strokeStyle = "rgba(20,40,10,.14)";
+            c.lineWidth = 1;
+            c.beginPath();
+            for (x = 0; x <= w; x++) { c.moveTo(x * tilePx + 0.5, 0); c.lineTo(x * tilePx + 0.5, h * tilePx); }
+            for (y = 0; y <= h; y++) { c.moveTo(0, y * tilePx + 0.5); c.lineTo(w * tilePx, y * tilePx + 0.5); }
+            c.stroke();
+          }
+        }
+
+        function drawTile(c, code, x, y, s, time) {
+          var px = x * s, py = y * s;
+          var r1 = hash(x, y, 7), r2 = hash(x, y, 13), r3 = hash(x, y, 29);
+          if (code === T.WATER) {
+            c.fillStyle = "#1f8ac2";
+            c.fillRect(px, py, s, s);
+            var grad = c.createLinearGradient(px, py, px, py + s);
+            grad.addColorStop(0, "rgba(120,210,250,.55)");
+            grad.addColorStop(1, "rgba(10,80,130,.25)");
+            c.fillStyle = grad;
+            c.fillRect(px, py, s, s);
+            // animated wavelets
+            c.strokeStyle = "rgba(220,245,255,.75)";
+            c.lineWidth = Math.max(1, s * 0.06);
+            c.lineCap = "round";
+            var off = Math.sin(time / 600 + (x + y) * 1.3) * s * 0.08;
+            c.beginPath();
+            c.moveTo(px + s * 0.18 + off, py + s * 0.38);
+            c.quadraticCurveTo(px + s * 0.38 + off, py + s * 0.28, px + s * 0.58 + off, py + s * 0.38);
+            c.moveTo(px + s * 0.3 - off, py + s * 0.68);
+            c.quadraticCurveTo(px + s * 0.5 - off, py + s * 0.58, px + s * 0.7 - off, py + s * 0.68);
+            c.stroke();
+          } else if (code === T.PATH) {
+            c.fillStyle = "#cfa862";
+            c.fillRect(px, py, s, s);
+            c.fillStyle = "rgba(150,108,48,.55)";
+            var dots = [[0.25, 0.3], [0.65, 0.55], [0.4, 0.75], [0.8, 0.2]];
+            for (var i = 0; i < dots.length; i++) {
+              var d = dots[(i + Math.floor(r1 * 4)) % 4];
+              c.beginPath();
+              c.arc(px + s * d[0], py + s * d[1], s * 0.055, 0, Math.PI * 2);
+              c.fill();
+            }
+            c.fillStyle = "rgba(255,240,200,.35)";
+            c.fillRect(px, py, s, s * 0.12);
+          } else if (code === T.BUSH) {
+            c.fillStyle = "#3d8a3d";
+            c.beginPath(); c.arc(px + s * 0.34, py + s * 0.62, s * 0.3, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.arc(px + s * 0.66, py + s * 0.62, s * 0.32, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#55a855";
+            c.beginPath(); c.arc(px + s * 0.5, py + s * 0.42, s * 0.3, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#e2543e";
+            var berries = [[0.38, 0.45], [0.6, 0.6], [0.52, 0.3]];
+            for (var b = 0; b < berries.length; b++) {
+              if (hash(x, y, 40 + b) > 0.25) {
+                c.beginPath();
+                c.arc(px + s * berries[b][0], py + s * berries[b][1], s * 0.06, 0, Math.PI * 2);
+                c.fill();
+              }
+            }
+          } else if (code === T.TREE) {
+            c.fillStyle = "rgba(0,0,0,.18)";
+            c.beginPath(); c.ellipse(px + s * 0.5, py + s * 0.9, s * 0.34, s * 0.1, 0, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#7a4a21";
+            c.fillRect(px + s * 0.45, py + s * 0.58, s * 0.1, s * 0.34);
+            c.fillStyle = "#2e7d32";
+            c.beginPath(); c.arc(px + s * 0.5, py + s * 0.36, s * 0.34, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#388e3c";
+            c.beginPath(); c.arc(px + s * 0.3, py + s * 0.52, s * 0.24, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.arc(px + s * 0.7, py + s * 0.52, s * 0.24, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "rgba(255,255,255,.16)";
+            c.beginPath(); c.arc(px + s * 0.4, py + s * 0.26, s * 0.12, 0, Math.PI * 2); c.fill();
+            if (r3 > 0.6) {
+              c.fillStyle = "#e2543e";
+              c.beginPath(); c.arc(px + s * (0.3 + r2 * 0.4), py + s * 0.45, s * 0.05, 0, Math.PI * 2); c.fill();
+            }
+          } else if (code === T.ROCK) {
+            c.fillStyle = "rgba(0,0,0,.15)";
+            c.beginPath(); c.ellipse(px + s * 0.5, py + s * 0.86, s * 0.36, s * 0.09, 0, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#8d99a6";
+            c.beginPath();
+            c.moveTo(px + s * 0.12, py + s * 0.82);
+            c.lineTo(px + s * 0.28, py + s * 0.34);
+            c.lineTo(px + s * 0.52, py + s * 0.18);
+            c.lineTo(px + s * 0.8, py + s * 0.34);
+            c.lineTo(px + s * 0.9, py + s * 0.82);
+            c.closePath(); c.fill();
+            c.fillStyle = "#aeb9c2";
+            c.beginPath();
+            c.moveTo(px + s * 0.28, py + s * 0.34);
+            c.lineTo(px + s * 0.52, py + s * 0.18);
+            c.lineTo(px + s * 0.55, py + s * 0.82);
+            c.lineTo(px + s * 0.12, py + s * 0.82);
+            c.closePath(); c.fill();
+            c.fillStyle = "#ccd4db";
+            c.beginPath();
+            c.moveTo(px + s * 0.52, py + s * 0.18);
+            c.lineTo(px + s * 0.8, py + s * 0.34);
+            c.lineTo(px + s * 0.62, py + s * 0.5);
+            c.lineTo(px + s * 0.45, py + s * 0.42);
+            c.closePath(); c.fill();
+          } else if (code === T.FLOWER) {
+            c.strokeStyle = "#3d7a2e";
+            c.lineWidth = Math.max(1, s * 0.05);
+            c.beginPath();
+            c.moveTo(px + s * 0.5, py + s * 0.88);
+            c.quadraticCurveTo(px + s * 0.46, py + s * 0.6, px + s * 0.5, py + s * 0.42);
+            c.stroke();
+            var petalCols = ["#ff8a80", "#ffd54a", "#ff6b9d", "#ffffff", "#ffb74d"];
+            var col = petalCols[Math.floor(r1 * petalCols.length)];
+            c.fillStyle = col;
+            var cxp = px + s * 0.5, cyp = py + s * 0.34;
+            for (var p = 0; p < 5; p++) {
+              var a = (p / 5) * Math.PI * 2 - Math.PI / 2;
+              c.beginPath();
+              c.arc(cxp + Math.cos(a) * s * 0.13, cyp + Math.sin(a) * s * 0.13, s * 0.1, 0, Math.PI * 2);
+              c.fill();
+            }
+            c.fillStyle = "#ffca28";
+            c.beginPath(); c.arc(cxp, cyp, s * 0.08, 0, Math.PI * 2); c.fill();
+            if (r2 > 0.4) {
+              c.fillStyle = petalCols[Math.floor(r3 * petalCols.length)];
+              c.beginPath(); c.arc(px + s * 0.78, py + s * 0.66, s * 0.07, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.arc(px + s * 0.2, py + s * 0.6, s * 0.06, 0, Math.PI * 2); c.fill();
+            }
+          }
+        }
+
+        /* ---------------- render loop (water shimmer) ---------------- */
+        var rafId = null;
+        function render(time) {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var needW = state.w * TILE * dpr, needH = state.h * TILE * dpr;
+          if (canvas.width !== needW || canvas.height !== needH) {
+            canvas.width = needW; canvas.height = needH;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawScene(ctx, state.w, state.h, state.grid, time || 0, TILE, state.showGrid);
+          stepSimulation(time || 0);
+          drawAnimals(ctx, time || 0);
+          drawWeatherFx(ctx, time || 0);
+          rafId = requestAnimationFrame(render);
+        }
+
+        /* ---------------- weather & day/night overlay ---------------- */
+        function drawWeatherFx(c, time) {
+          var W = state.w * TILE, H = state.h * TILE;
+          var i, x, y;
+          if (sim.weather === "sun") {
+            var g = c.createRadialGradient(W * 0.92, -H * 0.1, 10, W * 0.92, -H * 0.1, W * 0.75);
+            g.addColorStop(0, "rgba(255,224,130,.34)");
+            g.addColorStop(1, "rgba(255,224,130,0)");
+            c.fillStyle = g;
+            c.fillRect(0, 0, W, H);
+          } else if (sim.weather === "cloud") {
+            c.fillStyle = "rgba(90,100,110,.10)";
+            c.fillRect(0, 0, W, H);
+            c.fillStyle = "rgba(255,255,255,.20)";
+            for (i = 0; i < 5; i++) {
+              x = ((hash(i, 5, 71) * (W + 260) + time * 0.008 * (1 + i * 0.3)) % (W + 260)) - 130;
+              y = 14 + hash(i, 9, 71) * H * 0.3;
+              c.beginPath();
+              c.ellipse(x, y, 64, 17, 0, 0, Math.PI * 2);
+              c.ellipse(x + 38, y + 5, 44, 13, 0, 0, Math.PI * 2);
+              c.ellipse(x - 40, y + 6, 40, 12, 0, 0, Math.PI * 2);
+              c.fill();
+            }
+          } else if (sim.weather === "rain") {
+            c.fillStyle = "rgba(50,80,110,.14)";
+            c.fillRect(0, 0, W, H);
+            c.strokeStyle = "rgba(190,225,255,.55)";
+            c.lineWidth = 1.4;
+            c.lineCap = "round";
+            c.beginPath();
+            for (i = 0; i < 80; i++) {
+              x = hash(i, 3, 91) * W;
+              y = (hash(i, 7, 57) * (H + 30) + time * 0.32) % (H + 30) - 15;
+              c.moveTo(x, y);
+              c.lineTo(x - 3.5, y + 11);
+            }
+            c.stroke();
+          }
+          // night tint from the game clock (deepest around midnight)
+          var hr = sim.clock % 24;
+          var dark = 0;
+          if (hr >= 18 && hr < 21) dark = (hr - 18) / 3 * 0.26;
+          else if (hr >= 21 || hr < 4) dark = 0.26;
+          else if (hr >= 4 && hr < 7) dark = 0.26 * (1 - (hr - 4) / 3);
+          if (dark > 0.01) {
+            c.fillStyle = "rgba(12,18,50," + dark.toFixed(3) + ")";
+            c.fillRect(0, 0, W, H);
+          }
+        }
+
+        /* ---------------- stats ---------------- */
+        function updateStats() {
+          var counts = [0, 0, 0, 0, 0, 0, 0];
+          for (var y = 0; y < state.h; y++)
+            for (var x = 0; x < state.w; x++) counts[state.grid[y][x]]++;
+          var html = "";
+          for (var i = 1; i <= 6; i++) {
+            html += '<span class="stat"><span class="dot" style="background:' + TILE_COLORS[i] + '"></span>' +
+              TILE_NAMES[i] + ' <b>' + counts[i] + '</b></span>';
+          }
+          html += '<span class="stat">Tổng số ô <b>' + (state.w * state.h) + '</b></span>';
+          statsEl.innerHTML = html;
+          dimsLabel.textContent = state.w + " ô ngang × " + state.h + " ô dọc";
+        }
+
+        /* ---------------- undo / redo ---------------- */
+        function pushUndo() {
+          undoStack.push({ w: state.w, h: state.h, grid: cloneGrid(state.grid) });
+          if (undoStack.length > 60) undoStack.shift();
+          redoStack.length = 0;
+          syncUndoBtns();
+        }
+        function applySnap(s) {
+          state.w = s.w; state.h = s.h; state.grid = cloneGrid(s.grid);
+          inW.value = s.w; inH.value = s.h;
+          updateStats();
+        }
+        function syncUndoBtns() {
+          document.getElementById("btnUndo").disabled = undoStack.length === 0;
+          document.getElementById("btnRedo").disabled = redoStack.length === 0;
+        }
+        document.getElementById("btnUndo").addEventListener("click", function () {
+          if (!undoStack.length) return;
+          redoStack.push({ w: state.w, h: state.h, grid: cloneGrid(state.grid) });
+          applySnap(undoStack.pop());
+          syncUndoBtns();
+        });
+        document.getElementById("btnRedo").addEventListener("click", function () {
+          if (!redoStack.length) return;
+          undoStack.push({ w: state.w, h: state.h, grid: cloneGrid(state.grid) });
+          applySnap(redoStack.pop());
+          syncUndoBtns();
+        });
+        document.addEventListener("keydown", function (e) {
+          if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")) {
+            e.preventDefault(); document.getElementById("btnUndo").click();
+          } else if ((e.ctrlKey || e.metaKey) && (e.key === "y" || (e.shiftKey && (e.key === "z" || e.key === "Z")))) {
+            e.preventDefault(); document.getElementById("btnRedo").click();
+          }
+        });
+
+        /* ---------------- painting ---------------- */
+        function eventTile(e) {
+          var rect = canvas.getBoundingClientRect();
+          var lx = (e.clientX - rect.left) * (state.w * TILE / rect.width);
+          var ly = (e.clientY - rect.top) * (state.h * TILE / rect.height);
+          var tx = Math.floor(lx / TILE), ty = Math.floor(ly / TILE);
+          if (tx < 0 || ty < 0 || tx >= state.w || ty >= state.h) return null;
+          return { x: tx, y: ty };
+        }
+
+        function floodFill(sx, sy, target, value) {
+          if (target === value) return;
+          var stack = [[sx, sy]];
+          while (stack.length) {
+            var pt = stack.pop(), x = pt[0], y = pt[1];
+            if (x < 0 || y < 0 || x >= state.w || y >= state.h) continue;
+            if (state.grid[y][x] !== target) continue;
+            state.grid[y][x] = value;
+            stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+          }
+        }
+
+        function paintAt(tx, ty) {
+          if (state.tool === "fill") {
+            floodFill(tx, ty, state.grid[ty][tx], fillValue());
+            return;
+          }
+          var v = TOOL_TILE[state.tool];
+          var half = Math.floor(state.brush / 2);
+          for (var dy = 0; dy < state.brush; dy++) {
+            for (var dx = 0; dx < state.brush; dx++) {
+              var x = tx + dx - half, y = ty + dy - half;
+              if (x >= 0 && y >= 0 && x < state.w && y < state.h) state.grid[y][x] = v;
+            }
+          }
+        }
+        // The fill tool fills with water by default; if the last picked paint tool
+        // was something else, fill uses that tile instead.
+        var lastPaintTool = "water";
+        function fillValue() { return TOOL_TILE[lastPaintTool] || T.WATER; }
+
+        canvas.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          var t = eventTile(e);
+          if (!t) return;
+          // tapping a rabbit selects it (its stats show in the animal panel)
+          var rect0 = canvas.getBoundingClientRect();
+          var fx = (e.clientX - rect0.left) * (state.w / rect0.width);
+          var fy = (e.clientY - rect0.top) * (state.h / rect0.height);
+          var bestA = null, bdA = 0.8;
+          for (var ai = 0; ai < animals.length; ai++) {
+            var dd = Math.hypot(animals[ai].x - fx, animals[ai].y - fy);
+            if (dd < bdA) { bdA = dd; bestA = animals[ai]; }
+          }
+          if (bestA) { sim.selectedId = bestA.id; updateAnimalPanel(); }
+          pushUndo();
+          state.painting = true;
+          state.lastTile = t;
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          paintAt(t.x, t.y);
+          updateStats();
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          var t = eventTile(e);
+          if (t) {
+            cursorLabel.textContent = "Ô " + (t.x + 1) + ", " + (t.y + 1) + " — " + TILE_NAMES[state.grid[t.y][t.x]];
+          }
+          if (!state.painting || !t) return;
+          if (state.tool === "fill") return;
+          if (state.lastTile && state.lastTile.x === t.x && state.lastTile.y === t.y) return;
+          state.lastTile = t;
+          paintAt(t.x, t.y);
+          updateStats();
+        });
+        function stopPaint() {
+          if (state.painting) { state.painting = false; state.lastTile = null; updateStats(); }
+        }
+        canvas.addEventListener("pointerup", stopPaint);
+        canvas.addEventListener("pointercancel", stopPaint);
+        canvas.addEventListener("pointerleave", function () { cursorLabel.textContent = "Di chuột / chạm lên map để xem ô"; });
+
+        /* ---------------- tools & brush ---------------- */
+        var toolBtns = document.querySelectorAll("#toolGrid .tool");
+        function selectTool(name) {
+          state.tool = name;
+          if (name !== "fill" && name !== "grass") lastPaintTool = name;
+          if (name === "grass") lastPaintTool = "grass";
+          toolBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tool === name); });
+        }
+        toolBtns.forEach(function (b) {
+          b.addEventListener("click", function () { selectTool(b.dataset.tool); });
+        });
+        selectTool("water");
+
+        var brushBtns = document.querySelectorAll("#brushRow button");
+        brushBtns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            state.brush = parseInt(b.dataset.brush, 10);
+            brushBtns.forEach(function (o) { o.classList.toggle("active", o === b); });
+          });
+        });
+
+        /* ---------------- size ---------------- */
+        function clampSize(v, min, max, fallback) {
+          v = parseInt(v, 10);
+          if (isNaN(v)) v = fallback;
+          return Math.max(min, Math.min(max, v));
+        }
+        function resizeMap(nw, nh, keep) {
+          pushUndo();
+          var ng = makeGrid(nw, nh, 0);
+          if (keep) {
+            for (var y = 0; y < Math.min(nh, state.h); y++)
+              for (var x = 0; x < Math.min(nw, state.w); x++) ng[y][x] = state.grid[y][x];
+          }
+          state.w = nw; state.h = nh; state.grid = ng;
+          inW.value = nw; inH.value = nh;
+          updateStats();
+        }
+        document.getElementById("btnResize").addEventListener("click", function () {
+          var nw = clampSize(inW.value, 6, 60, state.w);
+          var nh = clampSize(inH.value, 6, 40, state.h);
+          if (nw === state.w && nh === state.h) { toast("Map đang ở cỡ " + nw + "×" + nh + " rồi."); return; }
+          resizeMap(nw, nh, true);
+          toast("Đã đổi map thành " + nw + " ô ngang × " + nh + " ô dọc. Phần map cũ vẫn được giữ lại.");
+        });
+        document.querySelectorAll("[data-preset]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var parts = b.dataset.preset.split(",");
+            resizeMap(parseInt(parts[0], 10), parseInt(parts[1], 10), true);
+            toast("Đã đổi map thành " + parts[0] + "×" + parts[1] + " ô.");
+          });
+        });
+
+        /* ---------------- actions ---------------- */
+        document.getElementById("btnClear").addEventListener("click", function () {
+          pushUndo();
+          state.grid = makeGrid(state.w, state.h, 0);
+          updateStats();
+          toast("Đã xóa hết, map giờ toàn cỏ. Bấm Hoàn tác nếu lỡ tay.");
+        });
+        var gridBtn = document.getElementById("btnGrid");
+        gridBtn.addEventListener("click", function () {
+          state.showGrid = !state.showGrid;
+          gridBtn.textContent = "Lưới ô: " + (state.showGrid ? "Bật" : "Tắt");
+          gridBtn.setAttribute("aria-pressed", state.showGrid ? "true" : "false");
+        });
+
+        function scatter(grid, w, h, code, count, avoidWater) {
+          var placed = 0, guard = count * 40;
+          while (placed < count && guard-- > 0) {
+            var x = Math.floor(Math.random() * w), y = Math.floor(Math.random() * h);
+            if (avoidWater && grid[y][x] === T.WATER) continue;
+            if (grid[y][x] !== T.GRASS && grid[y][x] !== code) continue;
+            grid[y][x] = code;
+            placed++;
+          }
+        }
+        function blob(grid, w, h, code, cx, cy, size) {
+          var x = cx, y = cy;
+          for (var i = 0; i < size; i++) {
+            for (var dy = -1; dy <= 1; dy++)
+              for (var dx = -1; dx <= 1; dx++) {
+                var nx = x + dx, ny = y + dy;
+                if (nx >= 0 && ny >= 0 && nx < w && ny < h && Math.random() > 0.25) grid[ny][nx] = code;
+              }
+            x += Math.floor(Math.random() * 3) - 1;
+            y += Math.floor(Math.random() * 3) - 1;
+            x = Math.max(1, Math.min(w - 2, x));
+            y = Math.max(1, Math.min(h - 2, y));
+          }
+        }
+        document.getElementById("btnRandom").addEventListener("click", function () {
+          pushUndo();
+          var w = state.w, h = state.h;
+          var g = makeGrid(w, h, 0);
+          var area = w * h;
+          // ponds
+          var ponds = Math.max(1, Math.round(area / 260));
+          for (var i = 0; i < ponds; i++) {
+            blob(g, w, h, T.WATER,
+              2 + Math.floor(Math.random() * (w - 4)),
+              2 + Math.floor(Math.random() * (h - 4)),
+              6 + Math.floor(Math.random() * Math.max(6, area / 60)));
+          }
+          // winding dirt path left -> right
+          var py = Math.floor(h / 2);
+          for (var x = 0; x < w; x++) {
+            if (g[py][x] !== T.WATER) g[py][x] = T.PATH;
+            if (Math.random() < 0.3) py += Math.random() < 0.5 ? -1 : 1;
+            py = Math.max(0, Math.min(h - 1, py));
+          }
+          // tree groves
+          var groves = Math.max(2, Math.round(area / 200));
+          for (var gi = 0; gi < groves; gi++) {
+            var gx = Math.floor(Math.random() * w), gy = Math.floor(Math.random() * h);
+            var n = 3 + Math.floor(Math.random() * 6);
+            for (var k = 0; k < n; k++) {
+              var tx = gx + Math.floor(Math.random() * 5) - 2, ty = gy + Math.floor(Math.random() * 5) - 2;
+              if (tx >= 0 && ty >= 0 && tx < w && ty < h && g[ty][tx] === T.GRASS) g[ty][tx] = T.TREE;
+            }
+          }
+          scatter(g, w, h, T.BUSH, Math.round(area / 45), true);
+          scatter(g, w, h, T.ROCK, Math.round(area / 90), true);
+          scatter(g, w, h, T.FLOWER, Math.round(area / 30), true);
+          state.grid = g;
+          updateStats();
+          toast("Đã tạo một map ngẫu nhiên mới — cứ vẽ thêm theo ý mình nhé!");
+        });
+
+        /* ---------------- save / load / export ---------------- */
+        function download(name, blob) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        }
+        document.getElementById("btnSave").addEventListener("click", function () {
+          var data = { app: "game-2d-chinh-map", version: 1, w: state.w, h: state.h, grid: state.grid };
+          download("map-2d-" + state.w + "x" + state.h + ".json",
+            new Blob([JSON.stringify(data)], { type: "application/json" }));
+          toast("Đã tải file map xuống máy.");
+        });
+        var fileInput = document.getElementById("fileLoad");
+        document.getElementById("btnLoad").addEventListener("click", function () { fileInput.click(); });
+        fileInput.addEventListener("change", function () {
+          var f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var data = JSON.parse(reader.result);
+              if (!data || !data.grid || !data.w || !data.h) throw new Error("bad");
+              var w = clampSize(data.w, 6, 60, 24), h = clampSize(data.h, 6, 40, 16);
+              var g = makeGrid(w, h, 0);
+              for (var y = 0; y < h; y++)
+                for (var x = 0; x < w; x++) {
+                  var v = data.grid[y] && data.grid[y][x];
+                  g[y][x] = (typeof v === "number" && v >= 0 && v <= 6) ? v : 0;
+                }
+              pushUndo();
+              state.w = w; state.h = h; state.grid = g;
+              inW.value = w; inH.value = h;
+              updateStats();
+              toast("Đã mở map " + w + "×" + h + " từ file.");
+            } catch (err) {
+              toast("File này không phải file map hợp lệ.");
+            }
+            fileInput.value = "";
+          };
+          reader.readAsText(f);
+        });
+        document.getElementById("btnPng").addEventListener("click", function () {
+          var scale = 36;
+          var off = document.createElement("canvas");
+          off.width = state.w * scale; off.height = state.h * scale;
+          var oc = off.getContext("2d");
+          drawScene(oc, state.w, state.h, state.grid, 0, scale, false);
+          if (off.toBlob) {
+            off.toBlob(function (b) {
+              if (b) { download("map-2d-" + state.w + "x" + state.h + ".png", b); toast("Đã xuất ảnh PNG của map."); }
+            }, "image/png");
+          }
+        });
+
+        /* ---------------- animals: one species, the rabbit ----------------
+           Rabbits eat bushes & flowers, drink at pond edges, breed, and die
+           of hunger/thirst. Each rabbit carries two heritable attributes:
+           vision (tiles it can spot food/water/mates in) and speed
+           (tiles per second). A baby gets the AVERAGE of both parents'
+           vision and speed, plus a small random mutation. Each rabbit also
+           carries a colour DNA (R, G, B channels): it is drawn as a circle
+           filled with the colour its DNA computes to, and a baby's DNA is
+           the blend of both parents' channels plus a small mutation. */
+        var animals = [];
+        var nextAnimalId = 1;
+        var MAX_ANIMALS = 80;
+        var ADULT_AGE = 20; // seconds
+        var FULL = 75; // "no đủ": hunger AND thirst must both reach this before a rabbit may breed
+        var sim = { running: true, speed: 1, births: 0, deaths: 0, selectedId: null, lastTime: 0, panelT: 0, growT: 0,
+                    clock: 8, weather: "sun", weatherAuto: true, weatherT: 5 };
+        // Game clock: one full day lasts DAY_LENGTH real seconds at 1x speed.
+        // The speed control scales EVERYTHING through sdt: rabbit hunger/thirst,
+        // plant growth, the clock itself and weather changes.
+        var DAY_LENGTH = 240;
+        var HOURS_PER_SEC = 24 / DAY_LENGTH;
+        var WEATHERS = {
+          sun:   { name: "☀️ Nắng",      thirstRate: 1.5, growTries: 3, bushCh: 0.10, flowerCh: 0.30 },
+          cloud: { name: "⛅ Nhiều mây", thirstRate: 1.0, growTries: 4, bushCh: 0.12, flowerCh: 0.35 },
+          rain:  { name: "🌧️ Mưa",       thirstRate: 1.0, growTries: 10, bushCh: 0.28, flowerCh: 0.60 }
+        };
+        function clockParts() {
+          var day = Math.floor(sim.clock / 24) + 1;
+          var h = Math.floor(sim.clock % 24);
+          var m = Math.floor((sim.clock % 1) * 60);
+          return { day: day, h: h, m: m, isDay: h >= 6 && h < 18 };
+        }
+        function clockText() {
+          var p = clockParts();
+          return "Ngày " + p.day + " · " + (p.isDay ? "🌞" : "🌙") + " " +
+            (p.h < 10 ? "0" : "") + p.h + ":" + (p.m < 10 ? "0" : "") + p.m;
+        }
+        function setWeather(w, silent) {
+          if (!WEATHERS[w]) return;
+          sim.weather = w;
+          sim.weatherT = randRange(4, 8); // hours of game time before the next auto change
+          document.querySelectorAll("#weatherRow button").forEach(function (b) {
+            b.classList.toggle("active", b.dataset.weather === w);
+          });
+          updateTimePanel();
+          eduOnWeather(w);
+          if (!silent) toast("Thời tiết đổi thành " + WEATHERS[w].name + ".");
+        }
+        function rollWeather() {
+          var r = Math.random();
+          var w = r < 0.45 ? "sun" : (r < 0.75 ? "cloud" : "rain");
+          if (w === sim.weather) w = (w === "rain") ? "cloud" : "rain";
+          setWeather(w);
+        }
+
+        function randRange(a, b) { return a + Math.random() * (b - a); }
+        function clampGene(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        function tileAtF(fx, fy) {
+          var tx = Math.floor(fx), ty = Math.floor(fy);
+          if (tx < 0 || ty < 0 || tx >= state.w || ty >= state.h) return -1;
+          return state.grid[ty][tx];
+        }
+        function isLand(fx, fy) { var c = tileAtF(fx, fy); return c !== -1 && c !== T.WATER; }
+
+        function makeRabbit(x, y, dad, mom) {
+          var vision, speed, dna;
+          if (dad && mom) {
+            // inheritance: average of the two parents + a little mutation (±12%)
+            vision = clampGene((dad.vision + mom.vision) / 2 * (1 + randRange(-0.12, 0.12)), 1.5, 10);
+            speed = clampGene((dad.speed + mom.speed) / 2 * (1 + randRange(-0.12, 0.12)), 0.4, 3.2);
+            // colour DNA: each channel is the blend (average) of the parents'
+            // channels plus a small mutation, so babies look like their
+            // parents but never exactly the same
+            dna = {
+              r: Math.round(clampGene((dad.dna.r + mom.dna.r) / 2 + randRange(-18, 18), 40, 250)),
+              g: Math.round(clampGene((dad.dna.g + mom.dna.g) / 2 + randRange(-18, 18), 40, 250)),
+              b: Math.round(clampGene((dad.dna.b + mom.dna.b) / 2 + randRange(-18, 18), 40, 250))
+            };
+          } else {
+            vision = randRange(3, 6);
+            speed = randRange(0.9, 1.8);
+            dna = {
+              r: Math.round(randRange(70, 245)),
+              g: Math.round(randRange(70, 245)),
+              b: Math.round(randRange(70, 245))
+            };
+          }
+          return {
+            id: nextAnimalId++,
+            x: x, y: y,
+            sex: Math.random() < 0.5 ? "M" : "F",
+            age: dad ? 0 : randRange(22, 40),
+            hunger: 80, thirst: 80, health: 100,
+            vision: vision, speed: speed, dna: dna,
+            gen: dad ? Math.max(dad.gen, mom.gen) + 1 : 1,
+            tx: x, ty: y, wanderT: 0, breedCd: 0,
+            dir: 1, hop: Math.random() * Math.PI * 2, moving: false, dead: false
+          };
+        }
+
+        function randomLandSpot() {
+          for (var i = 0; i < 60; i++) {
+            var tx = Math.floor(Math.random() * state.w), ty = Math.floor(Math.random() * state.h);
+            var c = state.grid[ty][tx];
+            if (c !== T.WATER && c !== T.TREE && c !== T.ROCK) return { x: tx + 0.5, y: ty + 0.5 };
+          }
+          return { x: state.w / 2, y: state.h / 2 };
+        }
+        function addRabbits(n, silent) {
+          var added = 0;
+          for (var i = 0; i < n; i++) {
+            if (animals.length >= MAX_ANIMALS) break;
+            var s = randomLandSpot();
+            animals.push(makeRabbit(s.x, s.y, null, null));
+            added++;
+          }
+          updateAnimalPanel();
+          if (!silent) {
+            if (added > 0) toast("Đã thả " + added + " con thỏ lên map. Chạm vào một con để xem tầm nhìn & tốc độ của nó!");
+            else toast("Map đã đầy thỏ rồi (tối đa " + MAX_ANIMALS + " con).");
+          }
+          return added;
+        }
+        function getSelected() {
+          for (var i = 0; i < animals.length; i++) if (animals[i].id === sim.selectedId) return animals[i];
+          return null;
+        }
+
+        // nearest tile (by centre) whose code is in `codes`, within `range` of (x, y)
+        function nearestTileOf(x, y, range, codes) {
+          var best = null, bd = Infinity, r = Math.ceil(range);
+          var x0 = Math.max(0, Math.floor(x) - r), x1 = Math.min(state.w - 1, Math.floor(x) + r);
+          var y0 = Math.max(0, Math.floor(y) - r), y1 = Math.min(state.h - 1, Math.floor(y) + r);
+          for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) {
+            if (codes.indexOf(state.grid[ty][tx]) === -1) continue;
+            var d = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
+            if (d <= range && d < bd) { bd = d; best = { tx: tx, ty: ty, cx: tx + 0.5, cy: ty + 0.5, code: state.grid[ty][tx] }; }
+          }
+          return best;
+        }
+        // nearest dry tile that touches water — where a rabbit stands to drink
+        function nearestDrinkSpot(x, y, range) {
+          var best = null, bd = Infinity, r = Math.ceil(range);
+          var x0 = Math.max(0, Math.floor(x) - r), x1 = Math.min(state.w - 1, Math.floor(x) + r);
+          var y0 = Math.max(0, Math.floor(y) - r), y1 = Math.min(state.h - 1, Math.floor(y) + r);
+          for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) {
+            if (state.grid[ty][tx] === T.WATER) continue;
+            var touches = false;
+            var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            for (var k = 0; k < 4; k++) {
+              var nx = tx + nb[k][0], ny = ty + nb[k][1];
+              if (nx >= 0 && ny >= 0 && nx < state.w && ny < state.h && state.grid[ny][nx] === T.WATER) { touches = true; break; }
+            }
+            if (!touches) continue;
+            var d = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
+            if (d <= range && d < bd) { bd = d; best = { cx: tx + 0.5, cy: ty + 0.5 }; }
+          }
+          return best;
+        }
+        // Breeding requires being properly full ("no đủ"): adult, hunger and
+        // thirst both at FULL or above, healthy, and off the post-birth rest.
+        function isReady(a) {
+          return a.age >= ADULT_AGE && a.hunger >= FULL && a.thirst >= FULL && a.health > 50 && a.breedCd <= 0;
+        }
+        function breedStatus(a) {
+          if (a.age < ADULT_AGE) return "Chưa trưởng thành";
+          if (a.breedCd > 0) return "Đang nghỉ sau khi sinh (" + Math.ceil(a.breedCd) + " giây)";
+          if (a.health <= 50) return "Đang yếu, cần hồi sức khỏe";
+          if (a.hunger < FULL || a.thirst < FULL) return "Chưa no đủ — cần Đói & Khát từ " + FULL + "% trở lên";
+          return "💕 No đủ — sẵn sàng sinh sản";
+        }
+        function findMate(a) {
+          var best = null, bd = Infinity;
+          for (var i = 0; i < animals.length; i++) {
+            var o = animals[i];
+            if (o === a || o.sex === a.sex || o.dead || !isReady(o)) continue;
+            var d = Math.hypot(o.x - a.x, o.y - a.y);
+            if (d <= a.vision && d < bd) { bd = d; best = o; }
+          }
+          return best;
+        }
+
+        function moveToward(a, gx, gy, dt) {
+          var dx = gx - a.x, dy = gy - a.y;
+          var d = Math.hypot(dx, dy);
+          if (d < 0.05) { a.moving = false; return true; }
+          var step = Math.min(a.speed * dt, d);
+          var nx = a.x + dx / d * step, ny = a.y + dy / d * step;
+          var inWater = tileAtF(a.x, a.y) === T.WATER;
+          if (isLand(nx, ny) || inWater) { a.x = nx; a.y = ny; }
+          else if (isLand(nx, a.y)) { a.x = nx; }
+          else if (isLand(a.x, ny)) { a.y = ny; }
+          a.x = Math.max(0.3, Math.min(state.w - 0.3, a.x));
+          a.y = Math.max(0.3, Math.min(state.h - 0.3, a.y));
+          if (Math.abs(dx) > 0.02) a.dir = dx > 0 ? 1 : -1;
+          a.moving = true;
+          a.hop += dt * (4 + a.speed * 5);
+          return d <= 0.32;
+        }
+
+        function breed(a, mate) {
+          if (animals.length >= MAX_ANIMALS) return;
+          var dad = a.sex === "M" ? a : mate;
+          var mom = a.sex === "M" ? mate : a;
+          var baby = makeRabbit((a.x + mate.x) / 2, (a.y + mate.y) / 2, dad, mom);
+          baby.hunger = 70; baby.thirst = 70;
+          animals.push(baby);
+          a.breedCd = 20; mate.breedCd = 20;
+          sim.births++;
+          eduOnBirth(baby);
+          toast("💕 Hai thỏ no đủ vừa sinh một thỏ con đời " + baby.gen + "! Tầm nhìn " +
+            baby.vision.toFixed(1) + " ô · tốc độ " + baby.speed.toFixed(2) + " ô/giây (trung bình của bố mẹ + đột biến) · màu ADN " + dnaHex(baby.dna) + " (pha màu của bố mẹ).");
+        }
+
+        function updateAnimal(a, dt) {
+          a.age += dt;
+          a.hunger = Math.max(0, a.hunger - dt * 1.5);
+          // sunny weather makes rabbits thirsty 1.5x faster
+          a.thirst = Math.max(0, a.thirst - dt * 2.1 * WEATHERS[sim.weather].thirstRate);
+          if (a.breedCd > 0) a.breedCd -= dt;
+          if (a.thirst < 40) a.sipDone = false;
+
+          // starving or parched -> health drains -> death
+          if (a.hunger <= 0 || a.thirst <= 0) {
+            a.health -= dt * 6;
+            if (a.health <= 0) {
+              a.dead = true;
+              sim.deaths++;
+              eduOnDeath(a.hunger <= 0 ? "starve" : "thirst");
+              toast(a.hunger <= 0 && a.thirst <= 0
+                ? "Một con thỏ đã chết vì đói và khát 😢"
+                : (a.hunger <= 0 ? "Một con thỏ đã chết vì đói 😢 — hãy vẽ thêm bụi cây & hoa!"
+                                  : "Một con thỏ đã chết vì khát 😢 — hãy vẽ thêm hồ nước!"));
+              return;
+            }
+          } else if (a.hunger > 30 && a.thirst > 30) {
+            a.health = Math.min(100, a.health + dt * 2);
+          }
+
+          var goal = null, action = null, mate = null;
+
+          // An adult rabbit off its breeding rest tops itself up to FULL
+          // ("no đủ") before looking for a mate; the rest eat/drink at 60.
+          var want = (a.age >= ADULT_AGE && a.breedCd <= 0) ? FULL : 60;
+
+          // drink first when thirst is the bigger problem, else eat first
+          if (a.thirst < want && a.thirst <= a.hunger) {
+            var ws = nearestDrinkSpot(a.x, a.y, a.vision);
+            if (ws) { goal = ws; action = "drink"; }
+          }
+          if (!goal && a.hunger < want) {
+            // only bushes & flowers are food — trees are never eaten
+            var f = nearestTileOf(a.x, a.y, a.vision, [T.BUSH, T.FLOWER]);
+            if (f) { goal = f; action = "eat"; }
+          }
+          if (!goal && a.thirst < want) {
+            var ws2 = nearestDrinkSpot(a.x, a.y, a.vision);
+            if (ws2) { goal = ws2; action = "drink"; }
+          }
+          if (!goal && isReady(a)) {
+            mate = findMate(a);
+            if (mate) { goal = { cx: mate.x, cy: mate.y }; action = "mate"; }
+          }
+
+          if (goal) {
+            var arrived = moveToward(a, goal.cx, goal.cy, dt);
+            if (arrived) {
+              if (action === "eat") {
+                var code = state.grid[goal.ty][goal.tx];
+                // Permanence rule: ONLY bushes & flowers can be eaten (they
+                // become grass and later regrow). Trees and water are never
+                // consumed or removed by the simulation.
+                if (code === T.BUSH || code === T.FLOWER) {
+                  state.grid[goal.ty][goal.tx] = T.GRASS;
+                  a.hunger = Math.min(100, a.hunger + (code === T.BUSH ? 50 : 30));
+                  updateStats();
+                  eduOnEat();
+                }
+              } else if (action === "drink") {
+                // drinking never drains the pond: the water tile is untouched
+                a.thirst = Math.min(100, a.thirst + dt * 45);
+                a.moving = false;
+                if (a.thirst >= 98 && !a.sipDone) { a.sipDone = true; eduOnDrink(); }
+              } else if (action === "mate" && mate && !mate.dead && isReady(mate)) {
+                breed(a, mate);
+              }
+            }
+          } else {
+            // wander — this is also how a rabbit searches beyond its vision
+            a.wanderT -= dt;
+            if (a.wanderT <= 0 || Math.hypot(a.tx - a.x, a.ty - a.y) < 0.3) {
+              a.wanderT = randRange(1.5, 3.5);
+              for (var tries = 0; tries < 8; tries++) {
+                var ang = Math.random() * Math.PI * 2, dist = randRange(1, Math.max(1.5, a.vision));
+                var wx = a.x + Math.cos(ang) * dist, wy = a.y + Math.sin(ang) * dist;
+                if (isLand(wx, wy)) { a.tx = wx; a.ty = wy; break; }
+                a.tx = a.x; a.ty = a.y;
+              }
+            }
+            moveToward(a, a.tx, a.ty, dt);
+          }
+        }
+
+        // Bushes & flowers slowly spread to neighbouring grass so food can
+        // regrow. Only GRASS tiles are ever written here, so water and trees
+        // are permanent: they never shrink, dry out or vanish over time.
+        function regrowFood() {
+          var wth = WEATHERS[sim.weather];
+          for (var i = 0; i < wth.growTries; i++) {
+            var tx = Math.floor(Math.random() * state.w), ty = Math.floor(Math.random() * state.h);
+            if (state.grid[ty][tx] !== T.GRASS) continue;
+            var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]], nearPlant = false, nearBush = false;
+            for (var k = 0; k < 4; k++) {
+              var nx = tx + nb[k][0], ny = ty + nb[k][1];
+              if (nx < 0 || ny < 0 || nx >= state.w || ny >= state.h) continue;
+              var c = state.grid[ny][nx];
+              if (c === T.BUSH || c === T.TREE || c === T.FLOWER) nearPlant = true;
+              if (c === T.BUSH) nearBush = true;
+            }
+            if (!nearPlant) continue;
+            if (nearBush && Math.random() < wth.bushCh) state.grid[ty][tx] = T.BUSH;
+            else if (Math.random() < wth.flowerCh) state.grid[ty][tx] = T.FLOWER;
+          }
+        }
+
+        function stepSimulation(now) {
+          if (!sim.lastTime) { sim.lastTime = now; return; }
+          var dt = Math.min(0.05, (now - sim.lastTime) / 1000);
+          sim.lastTime = now;
+          if (sim.running) {
+            var sdt = dt * sim.speed;
+            // the game clock and the weather timer run on the same scaled time
+            sim.clock += sdt * HOURS_PER_SEC;
+            if (sim.weatherAuto) {
+              sim.weatherT -= sdt * HOURS_PER_SEC;
+              if (sim.weatherT <= 0) rollWeather();
+            }
+            for (var i = 0; i < animals.length; i++) updateAnimal(animals[i], sdt);
+            for (var j = animals.length - 1; j >= 0; j--) if (animals[j].dead) animals.splice(j, 1);
+            sim.growT += sdt;
+            if (sim.growT >= 1) { sim.growT = 0; regrowFood(); }
+          }
+          sim.panelT += dt;
+          if (sim.panelT >= 0.25) { sim.panelT = 0; updateAnimalPanel(); eduPanelTick(); }
+        }
+
+        /* ---------------- drawing rabbits: circles in their DNA colour ---------------- */
+        function dnaRgb(d) { return "rgb(" + d.r + "," + d.g + "," + d.b + ")"; }
+        function dnaShade(d, f) {
+          return "rgb(" + Math.round(d.r * f) + "," + Math.round(d.g * f) + "," + Math.round(d.b * f) + ")";
+        }
+        function dnaHex(d) {
+          function h(v) { var s = v.toString(16); return s.length < 2 ? "0" + s : s; }
+          return ("#" + h(d.r) + h(d.g) + h(d.b)).toUpperCase();
+        }
+        function drawRabbit(c, a, time) {
+          var scale = a.age < ADULT_AGE ? 0.55 + 0.45 * (a.age / ADULT_AGE) : 1;
+          var s = TILE * scale;
+          var px = a.x * TILE, py = a.y * TILE;
+          var bounce = a.moving ? Math.abs(Math.sin(a.hop)) * s * 0.1 : Math.sin(time / 500 + a.id) * s * 0.02;
+          var y = py - bounce;
+          var R = s * 0.34;
+          // shadow
+          c.fillStyle = "rgba(0,0,0,.18)";
+          c.beginPath(); c.ellipse(px, py + s * 0.34, s * 0.32, s * 0.09, 0, 0, Math.PI * 2); c.fill();
+          // body: one circle filled with the colour computed from this
+          // rabbit's own DNA code
+          c.fillStyle = dnaRgb(a.dna);
+          c.beginPath(); c.arc(px, y, R, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = dnaShade(a.dna, 0.6);
+          c.lineWidth = Math.max(1.5, s * 0.05);
+          c.stroke();
+          // soft highlight so the circle reads as a round body
+          c.fillStyle = "rgba(255,255,255,.28)";
+          c.beginPath(); c.arc(px - R * 0.32, y - R * 0.36, R * 0.42, 0, Math.PI * 2); c.fill();
+          // face: two eyes + a nose, shifted toward the walking direction
+          var ex = a.dir * R * 0.3;
+          c.fillStyle = "#263238";
+          c.beginPath(); c.arc(px + ex - R * 0.3, y - R * 0.08, Math.max(1.6, s * 0.045), 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(px + ex + R * 0.3, y - R * 0.08, Math.max(1.6, s * 0.045), 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#e57373";
+          c.beginPath(); c.arc(px + ex, y + R * 0.2, Math.max(1.4, s * 0.04), 0, Math.PI * 2); c.fill();
+          // hunger & thirst bars floating above the head — always visible,
+          // no need to tap the rabbit to see how hungry or thirsty it is
+          var bw = s * 0.66, bh = Math.max(3, s * 0.09), bx = px - bw / 2;
+          function headBar(topY, val, barCol) {
+            c.fillStyle = "rgba(20,25,15,.55)";
+            c.fillRect(bx - 1, topY - 1, bw + 2, bh + 2);
+            c.fillStyle = barCol;
+            c.fillRect(bx, topY, bw * Math.max(0, Math.min(100, val)) / 100, bh);
+          }
+          headBar(y - s * 0.72, a.hunger, a.hunger >= 40 ? "#6fc24e" : (a.hunger >= 20 ? "#e8a13a" : "#e2543e"));
+          headBar(y - s * 0.58, a.thirst, "#2f9fd8");
+          // urgent need icon (or 💕 when full enough to breed)
+          c.font = Math.round(s * 0.5) + "px sans-serif";
+          c.textAlign = "center";
+          if (a.thirst < 25) c.fillText("💧", px, y - s * 0.86);
+          else if (a.hunger < 25) c.fillText("🌿", px, y - s * 0.86);
+          else if (a.health < 40) c.fillText("💔", px, y - s * 0.86);
+          else if (isReady(a)) c.fillText("💕", px, y - s * 0.86);
+        }
+        function drawAnimals(c, time) {
+          var sel = getSelected();
+          if (sel) {
+            c.save();
+            c.fillStyle = "rgba(255,255,255,.08)";
+            c.beginPath(); c.arc(sel.x * TILE, sel.y * TILE, sel.vision * TILE, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = "rgba(255,255,255,.75)";
+            c.setLineDash([6, 5]);
+            c.lineWidth = 1.5;
+            c.beginPath(); c.arc(sel.x * TILE, sel.y * TILE, sel.vision * TILE, 0, Math.PI * 2); c.stroke();
+            c.setLineDash([]);
+            c.strokeStyle = "#ffd54a";
+            c.lineWidth = 2.5;
+            c.beginPath(); c.arc(sel.x * TILE, sel.y * TILE, TILE * 0.55, 0, Math.PI * 2); c.stroke();
+            c.restore();
+          }
+          for (var i = 0; i < animals.length; i++) drawRabbit(c, animals[i], time);
+        }
+
+        /* ---------------- time & weather panel ---------------- */
+        var clockLabelEl = document.getElementById("clockLabel");
+        var weatherLabelEl = document.getElementById("weatherLabel");
+        var clockBigEl = document.getElementById("clockBig");
+        var weatherNowEl = document.getElementById("weatherNow");
+        var speedNowEl = document.getElementById("speedNow");
+        function updateTimePanel() {
+          var t = "📅 " + clockText();
+          if (clockLabelEl) clockLabelEl.textContent = t;
+          if (clockBigEl) clockBigEl.textContent = t;
+          var w = WEATHERS[sim.weather].name;
+          if (weatherLabelEl) weatherLabelEl.textContent = w;
+          if (weatherNowEl) weatherNowEl.textContent = w;
+          if (speedNowEl) speedNowEl.textContent = sim.running ? (sim.speed + "×") : "⏸ Đang dừng";
+        }
+
+        /* ---------------- animal panel ---------------- */
+        var animalStatsEl = document.getElementById("animalStats");
+        var animalInfoEl = document.getElementById("animalInfo");
+        function meterHtml(label, val, color) {
+          var v = Math.max(0, Math.min(100, Math.round(val)));
+          return '<div class="a-row"><span>' + label + '</span><b>' + v + '%</b></div>' +
+            '<div class="meter"><i style="width:' + v + '%;background:' + color + '"></i></div>';
+        }
+        function updateAnimalPanel() {
+          updateTimePanel();
+          animalStatsEl.innerHTML =
+            '<span class="stat">🐰 Đang sống <b>' + animals.length + '</b></span>' +
+            '<span class="stat">🐣 Đã sinh <b>' + sim.births + '</b></span>' +
+            '<span class="stat">💀 Đã chết <b>' + sim.deaths + '</b></span>';
+          var a = getSelected();
+          if (!a) {
+            if (sim.selectedId !== null) {
+              sim.selectedId = null;
+              animalInfoEl.textContent = "Con thỏ vừa chọn đã chết hoặc bị xóa. Chạm vào một con thỏ khác để xem thuộc tính của nó.";
+            }
+            return;
+          }
+          animalInfoEl.innerHTML =
+            '<span class="a-name">🐰 Thỏ #' + a.id + ' ' + (a.sex === "M" ? "♂ Đực" : "♀ Cái") + ' · Đời ' + a.gen + '</span>' +
+            '<div class="a-row"><span>Tuổi</span><b>' + Math.floor(a.age) + ' giây ' + (a.age >= ADULT_AGE ? "(trưởng thành)" : "(còn nhỏ)") + '</b></div>' +
+            '<div class="a-row"><span>👀 Tầm nhìn</span><b>' + a.vision.toFixed(1) + ' ô</b></div>' +
+            '<div class="a-row"><span>🏃 Tốc độ</span><b>' + a.speed.toFixed(2) + ' ô/giây</b></div>' +
+            '<div class="a-row"><span>🧬 ADN màu</span><b><span style="display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(0,0,0,.35);background:' + dnaHex(a.dna) + ';vertical-align:-2px;margin-right:5px;"></span>' + dnaHex(a.dna) + '</b></div>' +
+            '<div class="a-row"><span>ADN (Đỏ · Lục · Lam)</span><b>R' + a.dna.r + ' · G' + a.dna.g + ' · B' + a.dna.b + '</b></div>' +
+            '<div class="a-row"><span>💕 Sinh sản</span><b>' + breedStatus(a) + '</b></div>' +
+            meterHtml("🍽️ Đói", a.hunger, "#e8a13a") +
+            meterHtml("💧 Khát", a.thirst, "#2196c9") +
+            meterHtml("❤️ Sức khỏe", a.health, "#d9534f");
+        }
+
+        document.getElementById("btnAddRabbit").addEventListener("click", function () { addRabbits(1); });
+        document.getElementById("btnAdd5Rabbits").addEventListener("click", function () { addRabbits(5); });
+        document.getElementById("btnClearAnimals").addEventListener("click", function () {
+          if (!animals.length) { toast("Chưa có thỏ nào trên map."); return; }
+          animals = [];
+          sim.selectedId = null;
+          updateAnimalPanel();
+          animalInfoEl.textContent = "Đã xóa hết thỏ. Bấm “Thêm 1 thỏ” để thả thỏ mới lên map.";
+          toast("Đã xóa hết thỏ khỏi map.");
+        });
+        var speedBtns = document.querySelectorAll("#speedRow button");
+        function syncSpeedBtns() {
+          speedBtns.forEach(function (b) {
+            if (b.dataset.speed === "pause") b.classList.toggle("active", !sim.running);
+            else b.classList.toggle("active", sim.running && parseFloat(b.dataset.speed) === sim.speed);
+          });
+        }
+        speedBtns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (b.dataset.speed === "pause") {
+              sim.running = false;
+              toast("⏸ Đã dừng thời gian — thỏ, cây cỏ và thời tiết đều đứng yên.");
+            } else {
+              sim.speed = parseFloat(b.dataset.speed);
+              sim.running = true;
+              toast("⏩ Tốc độ thời gian: " + sim.speed + "× — thỏ đói/khát, cây mọc và thời tiết đổi đều theo nhịp này.");
+            }
+            syncSpeedBtns();
+            updateTimePanel();
+          });
+        });
+        document.querySelectorAll("#weatherRow button").forEach(function (b) {
+          b.addEventListener("click", function () { setWeather(b.dataset.weather); });
+        });
+        var weatherAutoBtn = document.getElementById("btnWeatherAuto");
+        weatherAutoBtn.addEventListener("click", function () {
+          sim.weatherAuto = !sim.weatherAuto;
+          weatherAutoBtn.textContent = "🔄 Tự đổi thời tiết: " + (sim.weatherAuto ? "Bật" : "Tắt");
+          weatherAutoBtn.setAttribute("aria-pressed", sim.weatherAuto ? "true" : "false");
+          if (sim.weatherAuto) sim.weatherT = randRange(4, 8);
+          toast(sim.weatherAuto ? "Thời tiết sẽ tự đổi theo thời gian trong game." : "Đã tắt tự đổi — thời tiết giữ nguyên cho đến khi cậu chọn lại.");
+        });
+
+        /* ---------------- starter map ---------------- */
+        function starterMap() {
+          var w = state.w, h = state.h;
+          var g = makeGrid(w, h, 0);
+          // a pond in the top-left area
+          blob(g, w, h, T.WATER, 4, 3, 7);
+          blob(g, w, h, T.WATER, 5, 4, 5);
+          // a pond bottom-right
+          blob(g, w, h, T.WATER, w - 5, h - 4, 6);
+          // path across the middle
+          var py = Math.floor(h / 2);
+          for (var x = 0; x < w; x++) { if (g[py][x] !== T.WATER) g[py][x] = T.PATH; }
+          // a few trees, bushes, rocks, flowers to show what's possible
+          var spots = [
+            [2, h - 3, T.TREE], [3, h - 4, T.TREE], [8, 2, T.TREE], [w - 3, 2, T.TREE],
+            [10, h - 5, T.BUSH], [w - 8, 3, T.BUSH], [6, h - 6, T.BUSH],
+            [12, 4, T.ROCK], [w - 10, h - 3, T.ROCK],
+            [7, 6, T.FLOWER], [15, h - 6, T.FLOWER], [w - 6, 6, T.FLOWER], [11, 9, T.FLOWER]
+          ];
+          for (var i = 0; i < spots.length; i++) {
+            var sx = spots[i][0], sy = spots[i][1];
+            if (sx >= 0 && sy >= 0 && sx < w && sy < h && g[sy][sx] === T.GRASS) g[sy][sx] = spots[i][2];
+          }
+          state.grid = g;
+        }
+
+        /* ---------------- education mode: Biology ----------------
+           Ecosystem · Food chain · Genetics. Short quizzes pause the
+           simulation and pop up when rabbits eat, drink, breed or die (and
+           when the weather turns); a correct answer scores points and
+           unlocks a fact card in the biology notebook. Nine missions —
+           three per topic — track what the player builds and observes and
+           pay out points and stars. All state is in-memory for the session. */
+        var FACTS = [
+          { id: "producer", icon: "🌿", title: "Sinh vật sản xuất", text: "Cây xanh tự quang hợp để tạo chất hữu cơ từ ánh sáng, nước và khí CO₂ — chúng là mắt xích đầu tiên của hầu hết các chuỗi thức ăn trên cạn." },
+          { id: "consumer", icon: "🐰", title: "Sinh vật tiêu thụ", text: "Động vật không tự làm ra thức ăn được, chúng phải ăn sinh vật khác. Thỏ ăn cây nên là sinh vật tiêu thụ bậc 1; cáo ăn thỏ sẽ là bậc 2." },
+          { id: "sun", icon: "☀️", title: "Năng lượng từ Mặt Trời", text: "Hầu hết năng lượng trong hệ sinh thái bắt đầu từ ánh sáng Mặt Trời, được cây xanh “bắt” lại qua quang hợp rồi truyền dọc chuỗi thức ăn." },
+          { id: "water", icon: "💧", title: "Nước là sự sống", text: "Nước chiếm phần lớn cơ thể sinh vật và tham gia vào mọi hoạt động sống. Thiếu nước, cơ thể không hoạt động bình thường được và sinh vật sẽ chết." },
+          { id: "abiotic", icon: "🏞️", title: "Thành phần vô sinh", text: "Hồ nước, đất, ánh sáng, nhiệt độ là phần vô sinh của hệ sinh thái. Sinh vật và phần vô sinh luôn tác động qua lại lẫn nhau." },
+          { id: "inherit", icon: "🧬", title: "Di truyền & biến dị", text: "Con cái nhận gen từ cả bố và mẹ nên giống bố mẹ (di truyền), nhưng luôn có khác biệt nhỏ ngẫu nhiên (biến dị / đột biến) — như tầm nhìn và tốc độ của thỏ con trong game." },
+          { id: "dna", icon: "🔬", title: "ADN là gì?", text: "ADN là vật chất di truyền nằm trong tế bào, chứa “bản hướng dẫn” quy định các đặc điểm của sinh vật như màu lông, tầm nhìn, tốc độ." },
+          { id: "blend", icon: "🎨", title: "Con thường ở giữa bố mẹ", text: "Khi bố và mẹ khác nhau về một đặc điểm do nhiều gen quy định, con thường mang giá trị trung gian: bố màu đỏ + mẹ màu xanh lam có thể sinh con màu tím." },
+          { id: "decomp", icon: "🦠", title: "Sinh vật phân hủy", text: "Khi sinh vật chết, vi khuẩn và nấm phân hủy xác thành chất vô cơ trả lại cho đất, cây lại hút lên để lớn — vòng tuần hoàn vật chất khép kín." },
+          { id: "energy", icon: "⚡", title: "Thiếu ăn = thiếu năng lượng", text: "Thức ăn cung cấp năng lượng và chất dinh dưỡng cho mọi hoạt động sống. Hết thức ăn, cơ thể cạn năng lượng và sinh vật sẽ chết đói." },
+          { id: "rain", icon: "🌧️", title: "Mưa giúp cây sinh trưởng", text: "Có đủ nước, cây quang hợp và sinh trưởng nhanh hơn — vì thế sau cơn mưa, cỏ cây mọc xanh tốt hẳn lên, chuỗi thức ăn cũng dồi dào hơn." },
+          { id: "heat", icon: "🌡️", title: "Nắng gắt làm mất nước", text: "Trời nắng nóng làm cơ thể mất nước nhanh hơn qua mồ hôi và hơi thở, nên động vật khát nhanh hơn và phải tìm nước uống thường xuyên hơn." }
+        ];
+        var QUIZZES = [
+          { id: "q_eat1", type: "eat", topic: "Chuỗi thức ăn", fact: "producer",
+            q: "Thỏ vừa ăn một bụi cây. Trong chuỗi thức ăn, bụi cây đóng vai trò gì?",
+            opts: ["Sinh vật sản xuất", "Sinh vật tiêu thụ", "Sinh vật phân hủy"], ans: 0,
+            why: "Đúng rồi! Cây xanh quang hợp tự tạo chất hữu cơ nên là sinh vật sản xuất — mắt xích đầu tiên của chuỗi thức ăn." },
+          { id: "q_eat2", type: "eat", topic: "Chuỗi thức ăn", fact: "consumer",
+            q: "Thỏ không tự quang hợp được mà phải ăn cây cỏ. Vậy thỏ là…",
+            opts: ["Sinh vật sản xuất", "Sinh vật tiêu thụ bậc 1", "Sinh vật phân hủy"], ans: 1,
+            why: "Chính xác! Sinh vật ăn sinh vật sản xuất (cây cỏ) được gọi là sinh vật tiêu thụ bậc 1." },
+          { id: "q_eat3", type: "eat", topic: "Chuỗi thức ăn", fact: "sun",
+            q: "Năng lượng trong chuỗi thức ăn Cây → Thỏ bắt đầu từ đâu?",
+            opts: ["Từ đất", "Từ nước hồ", "Từ ánh sáng Mặt Trời"], ans: 2,
+            why: "Đúng! Cây dùng ánh sáng Mặt Trời để quang hợp tạo thức ăn, và năng lượng ấy truyền sang thỏ khi thỏ ăn cây." },
+          { id: "q_drink1", type: "drink", topic: "Hệ sinh thái", fact: "water",
+            q: "Thỏ vừa uống nước ở bờ hồ. Vì sao thỏ phải uống nước thường xuyên?",
+            opts: ["Để lông mọc nhanh hơn", "Vì nước cần cho mọi hoạt động sống của cơ thể", "Để bơi qua hồ"], ans: 1,
+            why: "Đúng rồi! Nước chiếm phần lớn cơ thể và tham gia vào mọi hoạt động sống — thiếu nước thỏ sẽ yếu dần rồi chết khát." },
+          { id: "q_drink2", type: "drink", topic: "Hệ sinh thái", fact: "abiotic",
+            q: "Hồ nước, đất và ánh sáng trong hệ sinh thái thuộc phần nào?",
+            opts: ["Phần vô sinh (môi trường sống)", "Sinh vật sản xuất", "Sinh vật tiêu thụ"], ans: 0,
+            why: "Chính xác! Đó là thành phần vô sinh của hệ sinh thái — nơi ở và điều kiện sống cho mọi sinh vật." },
+          { id: "q_breed1", type: "breed", topic: "Di truyền", fact: "inherit",
+            q: "Thỏ con có tầm nhìn và tốc độ gần bằng trung bình của bố mẹ, nhưng hơi khác một chút. Hiện tượng đó là…",
+            opts: ["Quang hợp", "Di truyền và biến dị", "Phân hủy"], ans: 1,
+            why: "Đúng rồi! Giống bố mẹ là di truyền; khác đi một chút do đột biến ngẫu nhiên là biến dị — nhờ biến dị mà mỗi thế hệ đều có cá thể khác nhau." },
+          { id: "q_breed2", type: "breed", topic: "Di truyền", fact: "dna",
+            q: "ADN trong cơ thể sinh vật có vai trò gì?",
+            opts: ["Giúp cơ thể tiêu hóa thức ăn", "Chứa thông tin di truyền quy định các đặc điểm", "Giúp cơ thể giữ ấm"], ans: 1,
+            why: "Chính xác! ADN là vật chất di truyền — “bản hướng dẫn” quy định màu lông, tầm nhìn, tốc độ… của mỗi con thỏ." },
+          { id: "q_breed3", type: "breed", topic: "Di truyền", fact: "blend",
+            q: "Bố thỏ có ADN màu đỏ, mẹ thỏ có ADN màu xanh lam. Thỏ con nhiều khả năng có màu gì?",
+            opts: ["Đỏ y hệt bố", "Xanh lam y hệt mẹ", "Tím — pha trộn ở giữa bố và mẹ"], ans: 2,
+            why: "Đúng rồi! Mỗi kênh màu của con là trung bình của bố mẹ cộng thêm đột biến nhỏ, nên đỏ + xanh lam cho ra tím — và mỗi con tím một sắc khác nhau." },
+          { id: "q_death1", type: "death", topic: "Chuỗi thức ăn", fact: "decomp",
+            q: "Một con thỏ vừa chết. Trong tự nhiên, xác của nó sẽ ra sao?",
+            opts: ["Biến mất hoàn toàn, không để lại gì", "Bị vi sinh vật phân hủy thành chất vô cơ trả lại cho đất", "Hóa thành đá"], ans: 1,
+            why: "Đúng rồi! Vi khuẩn và nấm là sinh vật phân hủy — chúng biến xác sinh vật thành chất vô cơ cho đất, để cây hút lên lớn tiếp." },
+          { id: "q_death2", type: "death", topic: "Hệ sinh thái", fact: "energy",
+            q: "Vì sao thỏ bị chết khi hết thức ăn trong thời gian dài?",
+            opts: ["Vì cơ thể cạn năng lượng để duy trì hoạt động sống", "Vì lông ngừng mọc", "Vì không còn chỗ ở"], ans: 0,
+            why: "Chính xác! Thức ăn là nguồn năng lượng của cơ thể. Đó là lý do hệ sinh thái phải có đủ sinh vật sản xuất thì động vật mới sống được." },
+          { id: "q_wx1", type: "weather", topic: "Hệ sinh thái", fact: "rain",
+            q: "Trời vừa đổ mưa và cây cỏ mọc nhanh hơn hẳn. Vì sao?",
+            opts: ["Mưa làm đất cứng lại", "Cây có đủ nước để quang hợp và sinh trưởng", "Mưa làm thỏ ăn ít đi"], ans: 1,
+            why: "Đúng rồi! Nước là nguyên liệu của quang hợp. Mưa xuống, cây lớn nhanh, chuỗi thức ăn cũng dồi dào hơn." },
+          { id: "q_wx2", type: "weather", topic: "Hệ sinh thái", fact: "heat",
+            q: "Ngày nắng gắt, đàn thỏ khát nhanh hơn ngày mát. Vì sao?",
+            opts: ["Nắng làm hồ nước mặn hơn", "Cơ thể mất nước nhanh hơn khi trời nóng", "Nắng làm thỏ chạy nhanh hơn"], ans: 1,
+            why: "Chính xác! Trời nóng, cơ thể mất nước nhanh qua mồ hôi và hơi thở — nhớ vẽ đủ hồ nước cho những ngày nắng nhé." }
+        ];
+        var DNA_TARGET = { r: 126, g: 87, b: 194 }; // purple: red parent + blue parent
+        var edu = {
+          points: 0, stars: 0,
+          quizOpen: false, curQuiz: null, curWrong: false, wasRunning: true, cool: 6,
+          solved: {}, factsOpen: {},
+          seenWeather: { sun: true },
+          counters: { eats: 0, drinks: 0, births: 0, starveDeaths: 0, thirstDeaths: 0,
+                      maxPop: 0, bestBabyVision: 0, bestBabySpeed: 0, bestDnaDist: -1 },
+          missionsDone: {}
+        };
+        function countTiles(code) {
+          var n = 0;
+          for (var y = 0; y < state.h; y++)
+            for (var x = 0; x < state.w; x++) if (state.grid[y][x] === code) n++;
+          return n;
+        }
+        var MISSIONS = [
+          { id: "eco1", topic: "Hệ sinh thái", icon: "🏠", title: "Ngôi nhà xanh cho thỏ", reward: 60,
+            desc: "Trên map có cùng lúc ít nhất 12 bụi cây và 8 ô hồ nước.",
+            lesson: "Bài học: hệ sinh thái phải có đủ nơi ở, thức ăn và nước — thiếu một phần là sinh vật khó sống.",
+            prog: function () {
+              var b = countTiles(T.BUSH), w = countTiles(T.WATER);
+              return { done: b >= 12 && w >= 8,
+                       text: "Bụi cây " + Math.min(b, 12) + "/12 · Hồ nước " + Math.min(w, 8) + "/8" };
+            } },
+          { id: "eco2", topic: "Hệ sinh thái", icon: "👨‍👩‍👧‍👦", title: "Đàn thỏ đông vui", reward: 80,
+            desc: "Đàn thỏ đạt 8 con sống cùng lúc trên map.",
+            lesson: "Bài học: khi môi trường đủ thức ăn và nước, quần thể sinh vật sinh sản và tăng số lượng.",
+            prog: function () {
+              return { done: edu.counters.maxPop >= 8, text: "Đàn đông nhất: " + edu.counters.maxPop + "/8 con" };
+            } },
+          { id: "eco3", topic: "Hệ sinh thái", icon: "🌦️", title: "Đủ ba thứ thời tiết", reward: 60,
+            desc: "Trải qua đủ 3 loại thời tiết: Nắng, Nhiều mây và Mưa.",
+            lesson: "Bài học: thời tiết là yếu tố vô sinh — nó thay đổi thì sinh vật và cây cỏ cũng thay đổi theo.",
+            prog: function () {
+              var n = (edu.seenWeather.sun ? 1 : 0) + (edu.seenWeather.cloud ? 1 : 0) + (edu.seenWeather.rain ? 1 : 0);
+              return { done: n >= 3, text: "Đã gặp " + n + "/3 loại thời tiết" };
+            } },
+          { id: "fc1", topic: "Chuỗi thức ăn", icon: "🌿", title: "Những bữa ăn đầu tiên", reward: 50,
+            desc: "Quan sát thỏ ăn tổng cộng 5 bữa bụi cây hoặc hoa.",
+            lesson: "Bài học: thỏ là sinh vật tiêu thụ bậc 1 — nó nhận năng lượng từ sinh vật sản xuất là cây cỏ.",
+            prog: function () {
+              return { done: edu.counters.eats >= 5, text: "Đã ăn " + Math.min(edu.counters.eats, 5) + "/5 bữa" };
+            } },
+          { id: "fc2", topic: "Chuỗi thức ăn", icon: "🔗", title: "Chuỗi thức ăn chạy đều", reward: 100,
+            desc: "Đàn thỏ ăn tổng cộng 30 bữa — nhớ trồng thêm bụi cây và hoa cho kịp mọc lại.",
+            lesson: "Bài học: năng lượng truyền dọc chuỗi thức ăn từ cây sang thỏ; cây bị ăn hết thì cả chuỗi bị đứt.",
+            prog: function () {
+              return { done: edu.counters.eats >= 30, text: "Đã ăn " + Math.min(edu.counters.eats, 30) + "/30 bữa" };
+            } },
+          { id: "fc3", topic: "Chuỗi thức ăn", icon: "💧", title: "Giọt nước sự sống", reward: 50,
+            desc: "Quan sát thỏ ra bờ hồ uống nước tổng cộng 10 lần.",
+            lesson: "Bài học: nước là thành phần vô sinh không thể thiếu — không có hồ nước, chuỗi thức ăn cũng không tồn tại.",
+            prog: function () {
+              return { done: edu.counters.drinks >= 10, text: "Đã uống " + Math.min(edu.counters.drinks, 10) + "/10 lần" };
+            } },
+          { id: "gen1", topic: "Di truyền", icon: "🐣", title: "Thế hệ tiếp nối", reward: 60,
+            desc: "Cho thỏ no đủ để sinh được 3 thỏ con (cả Đói & Khát từ 75% trở lên, trên đầu hiện 💕).",
+            lesson: "Bài học: sinh sản truyền ADN từ bố mẹ sang con — đó là cách đặc điểm được di truyền qua các thế hệ.",
+            prog: function () {
+              return { done: edu.counters.births >= 3, text: "Đã sinh " + Math.min(edu.counters.births, 3) + "/3 thỏ con" };
+            } },
+          { id: "gen2", topic: "Di truyền", icon: "🚀", title: "Đột biến vượt trội", reward: 100,
+            desc: "Sinh một thỏ con có tầm nhìn từ 5.8 ô trở lên, hoặc tốc độ từ 1.85 ô/giây trở lên — vượt hẳn mức thường nhờ đột biến.",
+            lesson: "Bài học: đột biến tạo ra cá thể khác biệt; cá thể nhìn xa / chạy nhanh hơn sẽ dễ tìm thức ăn và sống sót hơn.",
+            prog: function () {
+              return { done: edu.counters.bestBabyVision >= 5.8 || edu.counters.bestBabySpeed >= 1.85,
+                       text: "Con tốt nhất: tầm nhìn " + edu.counters.bestBabyVision.toFixed(1) + " ô · tốc độ " + edu.counters.bestBabySpeed.toFixed(2) + " ô/giây" };
+            } },
+          { id: "gen3", topic: "Di truyền", icon: "🎨", title: "Lai ra màu tím", reward: 120,
+            desc: "Sinh một thỏ con có ADN màu gần màu tím mục tiêu " + dnaHex(DNA_TARGET) + " (độ lệch màu ≤ 100). Mẹo: thả nhiều thỏ với màu khác nhau — nhất là thỏ thiên đỏ và thỏ thiên xanh lam — rồi cho chúng sinh sản.",
+            lesson: "Bài học: đặc điểm của con là tổ hợp gen của cả bố và mẹ — chọn bố mẹ khác nhau sẽ lai ra đặc điểm mới.",
+            prog: function () {
+              if (edu.counters.bestDnaDist < 0) return { done: false, text: "Chưa có thỏ con nào — hãy cho thỏ no đủ để sinh sản" };
+              return { done: edu.counters.bestDnaDist <= 100,
+                       text: "Độ lệch gần nhất: " + Math.round(edu.counters.bestDnaDist) + " (cần ≤ 100)" };
+            } }
+        ];
+
+        /* ---- edu DOM ---- */
+        var eduStarsEl = document.getElementById("eduStars");
+        var eduPointsEl = document.getElementById("eduPoints");
+        var eduFactsEl = document.getElementById("eduFacts");
+        var eduSummaryEl = document.getElementById("eduSummary");
+        var missionEls = {}, factEls = {};
+        function eduScore() {
+          var nf = 0, k;
+          for (k in edu.factsOpen) if (edu.factsOpen[k]) nf++;
+          eduStarsEl.textContent = edu.stars + "/9";
+          eduPointsEl.textContent = edu.points;
+          eduFactsEl.textContent = nf + "/" + FACTS.length;
+          if (edu.stars >= MISSIONS.length) eduSummaryEl.hidden = false;
+        }
+        (function buildEduDom() {
+          var mg = document.getElementById("missionGrid");
+          MISSIONS.forEach(function (m) {
+            var d = document.createElement("div");
+            d.className = "mission";
+            d.innerHTML = '<div class="m-topic">' + m.topic + '</div>' +
+              '<div class="m-title">' + m.icon + ' ' + m.title + '</div>' +
+              '<div class="m-desc">' + m.desc + '</div>' +
+              '<div class="m-prog"></div>' +
+              '<div class="m-reward">Thưởng: +' + m.reward + ' điểm · ⭐ 1 sao</div>' +
+              '<div class="m-lesson">' + m.lesson + '</div>';
+            mg.appendChild(d);
+            missionEls[m.id] = { card: d, prog: d.querySelector(".m-prog"), title: d.querySelector(".m-title") };
+          });
+          var fg = document.getElementById("factGrid");
+          FACTS.forEach(function (f) {
+            var d = document.createElement("div");
+            d.className = "fact locked";
+            d.innerHTML = '<div class="f-title">' + f.icon + ' ' + f.title + '</div>' +
+              '<div class="f-text">🔒 Trả lời đúng một câu hỏi Sinh học để mở thẻ kiến thức này.</div>';
+            fg.appendChild(d);
+            factEls[f.id] = { card: d, text: d.querySelector(".f-text"), fact: f };
+          });
+          eduScore();
+        })();
+        function unlockFact(id) {
+          if (edu.factsOpen[id]) return;
+          edu.factsOpen[id] = true;
+          var e = factEls[id];
+          if (e) { e.card.classList.remove("locked"); e.text.textContent = e.fact.text; }
+          eduScore();
+        }
+        function eduPanelTick() {
+          if (animals.length > edu.counters.maxPop) edu.counters.maxPop = animals.length;
+          if (edu.cool > 0 && sim.running) edu.cool -= 0.25 * sim.speed;
+          MISSIONS.forEach(function (m) {
+            var el = missionEls[m.id];
+            if (!el) return;
+            var p = m.prog();
+            el.prog.textContent = (edu.missionsDone[m.id] ? "✅ Hoàn thành! " : "Tiến độ: ") + p.text;
+            if (p.done && !edu.missionsDone[m.id]) {
+              edu.missionsDone[m.id] = true;
+              edu.stars++;
+              edu.points += m.reward;
+              el.card.classList.add("done");
+              el.title.textContent = "⭐ " + m.icon + " " + m.title;
+              eduScore();
+              toast("⭐ Hoàn thành nhiệm vụ “" + m.title + "”! +" + m.reward + " điểm, +1 sao. " + m.lesson);
+            }
+          });
+        }
+
+        /* ---- quiz engine ---- */
+        var quizBackdrop = document.getElementById("quizBackdrop");
+        var quizTopicEl = document.getElementById("quizTopic");
+        var quizQEl = document.getElementById("quizQ");
+        var quizOptsEl = document.getElementById("quizOpts");
+        var quizFeedbackEl = document.getElementById("quizFeedback");
+        var quizSkipBtn = document.getElementById("quizSkip");
+        var quizDoneBtn = document.getElementById("quizDone");
+        function eduTryQuiz(type) {
+          if (edu.quizOpen || edu.cool > 0) return;
+          var cands = QUIZZES.filter(function (q) { return q.type === type && !edu.solved[q.id]; });
+          if (!cands.length) return;
+          openQuiz(cands[Math.floor(Math.random() * cands.length)]);
+        }
+        function openQuiz(q) {
+          edu.quizOpen = true;
+          edu.curQuiz = q;
+          edu.curWrong = false;
+          edu.wasRunning = sim.running;
+          sim.running = false;
+          syncSpeedBtns();
+          updateTimePanel();
+          quizTopicEl.textContent = "Sinh học · " + q.topic;
+          quizQEl.textContent = q.q;
+          quizFeedbackEl.textContent = "";
+          quizDoneBtn.hidden = true;
+          quizSkipBtn.hidden = false;
+          quizOptsEl.innerHTML = "";
+          q.opts.forEach(function (opt, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "quiz-opt";
+            b.textContent = opt;
+            b.addEventListener("click", function () { answerQuiz(i, b); });
+            quizOptsEl.appendChild(b);
+          });
+          quizBackdrop.hidden = false;
+        }
+        function answerQuiz(i, btn) {
+          var q = edu.curQuiz;
+          if (!q || edu.solved[q.id]) return;
+          if (i === q.ans) {
+            edu.solved[q.id] = true;
+            var pts = edu.curWrong ? 10 : 20;
+            edu.points += pts;
+            btn.classList.add("correct");
+            var btns = quizOptsEl.querySelectorAll(".quiz-opt");
+            btns.forEach(function (b) { b.disabled = true; });
+            unlockFact(q.fact);
+            quizFeedbackEl.textContent = q.why + " (+" + pts + " điểm — đã mở thẻ kiến thức mới trong Sổ tay!)";
+            quizSkipBtn.hidden = true;
+            quizDoneBtn.hidden = false;
+            eduScore();
+          } else {
+            edu.curWrong = true;
+            btn.classList.add("wrong");
+            btn.disabled = true;
+            quizFeedbackEl.textContent = "Chưa đúng — thử chọn lại nhé! (Trả lời đúng sau khi sai được +10 điểm.)";
+          }
+        }
+        function closeQuiz() {
+          quizBackdrop.hidden = true;
+          edu.quizOpen = false;
+          edu.curQuiz = null;
+          edu.cool = 30;
+          sim.running = edu.wasRunning;
+          syncSpeedBtns();
+          updateTimePanel();
+        }
+        quizSkipBtn.addEventListener("click", closeQuiz);
+        quizDoneBtn.addEventListener("click", closeQuiz);
+        document.getElementById("btnQuizNow").addEventListener("click", function () {
+          if (edu.quizOpen) return;
+          var cands = QUIZZES.filter(function (q) { return !edu.solved[q.id]; });
+          if (!cands.length) { toast("🎉 Cậu đã trả lời đúng hết " + QUIZZES.length + " câu hỏi Sinh học rồi!"); return; }
+          openQuiz(cands[Math.floor(Math.random() * cands.length)]);
+        });
+
+        /* ---- event hooks called from the simulation ---- */
+        function eduOnEat() { edu.counters.eats++; eduTryQuiz("eat"); }
+        function eduOnDrink() { edu.counters.drinks++; eduTryQuiz("drink"); }
+        function eduOnBirth(baby) {
+          var c = edu.counters;
+          c.births++;
+          if (baby.vision > c.bestBabyVision) c.bestBabyVision = baby.vision;
+          if (baby.speed > c.bestBabySpeed) c.bestBabySpeed = baby.speed;
+          var d = Math.hypot(baby.dna.r - DNA_TARGET.r, baby.dna.g - DNA_TARGET.g, baby.dna.b - DNA_TARGET.b);
+          if (c.bestDnaDist < 0 || d < c.bestDnaDist) c.bestDnaDist = d;
+          eduTryQuiz("breed");
+        }
+        function eduOnDeath(cause) {
+          if (cause === "starve") edu.counters.starveDeaths++;
+          else edu.counters.thirstDeaths++;
+          eduTryQuiz("death");
+        }
+        function eduOnWeather(w) {
+          edu.seenWeather[w] = true;
+          if (w === "rain" || w === "sun") eduTryQuiz("weather");
+        }
+
+        /* ---------------- init ---------------- */
+        state.grid = makeGrid(state.w, state.h, 0);
+        starterMap();
+        updateStats();
+        syncUndoBtns();
+        // starter herd: 4 adult rabbits, two of each sex, so breeding can begin
+        addRabbits(4, true);
+        if (animals.length >= 4) {
+          animals[0].sex = "M"; animals[1].sex = "F";
+          animals[2].sex = "M"; animals[3].sex = "F";
+        }
+        updateAnimalPanel();
+        toast("🎓 Chế độ học Sinh học đã bật: làm 9 nhiệm vụ ở Góc học Sinh học, và trả lời câu hỏi bật lên khi thỏ ăn · uống · sinh con để ghi điểm, nhận sao và mở thẻ kiến thức!");
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(render);
+      })();
+    </script>
+  </body>
+</html>
